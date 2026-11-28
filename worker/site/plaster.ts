@@ -109,6 +109,7 @@ section{margin:0 0 var(--sec)}
 .sec-head>*,.sec-head p:last-child,.convo h2,.convo p:last-child,.obj-txt>*,.proof *{margin:0}
 .sec-head .prose{color:var(--muted)}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
+.room-note{margin:16px var(--gut) 0;padding:12px 16px;border:1px solid var(--accent);background:var(--card);color:var(--ink);font-size:15px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn.alt{background:none;color:var(--ink);border-color:var(--ink)}

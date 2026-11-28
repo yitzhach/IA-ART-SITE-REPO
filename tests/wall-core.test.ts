@@ -147,3 +147,21 @@ describe('the live way: the USDZ AR Quick Look opens', () => {
     expect(new TextDecoder().decode(f[0]!.data)).not.toContain('Shadow');
   });
 });
+
+describe('a client’s room photo from Show Chat (D-183)', () => {
+  it('takes only a Show Chat photo address', () => {
+    const ok = 'https://art-show-chat.bobdylan2000.workers.dev/api/show/QATEST1/img/abcdEFGH12345678';
+    expect(W.roomUrl(ok)).toBe(ok);
+    for (const bad of [
+      null,
+      '',
+      'http://art-show-chat.bobdylan2000.workers.dev/api/show/QATEST1/img/abcdEFGH12345678',
+      'https://evil.example/api/show/QATEST1/img/abcdEFGH12345678',
+      'https://art-show-chat.bobdylan2000.workers.dev.evil.example/api/show/QATEST1/img/abcdEFGH12345678',
+      ok + '?x=1',
+      ok + '/../x',
+      'https://art-show-chat.bobdylan2000.workers.dev/api/show/qa/img/abcdEFGH12345678',
+    ])
+      expect(W.roomUrl(bad)).toBeNull();
+  });
+});

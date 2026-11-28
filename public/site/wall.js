@@ -222,6 +222,33 @@
       art = null;
     var pieceImg = loadImage(d.img); // the same picture the page shows, from this site
 
+    // A client's room photo from Show Chat (D-183), kept for this visit by site.js: offered first, fetched from Show
+    // Chat only (wall-core checks the address), and kept in this browser like any other photo.
+    var room = null;
+    try {
+      room = C.roomUrl(sessionStorage.getItem('studio.room'));
+    } catch (e) {}
+    if (room) {
+      var useRoom = button('Use your client’s room photo', 'btn', function () {
+        useRoom.disabled = true;
+        fetch(room, {mode: 'cors', credentials: 'omit'})
+          .then(function (r) {
+            if (!r.ok) throw new Error('room');
+            return r.blob();
+          })
+          .then(function (b) {
+            return loadImage(url(b));
+          })
+          .then(start, function () {
+            useRoom.disabled = false;
+            intro.textContent = 'The client’s photo couldn’t be loaded just now. Check the signal, or choose a photo.';
+          });
+      });
+      pick.className = 'btn alt';
+      pickRow.insertBefore(useRoom, pick);
+      intro.textContent = 'Your client sent a photo of their room in Show Chat. Use it, or take or choose another.';
+    }
+
     input.addEventListener('change', function () {
       var f = input.files && input.files[0];
       if (!f) return;

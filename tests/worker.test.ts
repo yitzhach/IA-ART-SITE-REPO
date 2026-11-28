@@ -36,7 +36,9 @@ describe('worker', () => {
     const csp = (await call('/studio')).headers.get('content-security-policy')!;
     expect(csp).toMatch(/script-src 'self' 'wasm-unsafe-eval'(;|$)/);
     expect(csp).toMatch(/img-src 'self'/);
-    expect(csp).toContain("connect-src 'self' https://raw.githubusercontent.com");
+    expect(csp).toContain(
+      "connect-src 'self' https://raw.githubusercontent.com https://art-show-chat.bobdylan2000.workers.dev",
+    );
   });
 });
 

@@ -312,7 +312,17 @@
     return {widthIn: toInches(w, u), heightIn: toInches(h, u), depthIn: dp > 0 ? toInches(dp, u) : 1.5};
   }
 
+  /** A client's room photo sent in Show Chat (the show chat app, D-183): only a photo address on Show Chat itself,
+   * so a link can't make this page fetch anything else. Returns the address, or null. */
+  var SHOW_CHAT = 'https://art-show-chat.bobdylan2000.workers.dev';
+  var ROOM = /^https:\/\/art-show-chat\.bobdylan2000\.workers\.dev\/api\/show\/[A-Z0-9]{4,10}\/img\/[A-Za-z0-9]{16,40}$/;
+  function roomUrl(s) {
+    return typeof s === 'string' && ROOM.test(s) ? s : null;
+  }
+
   var api = {
+    roomUrl: roomUrl,
+    SHOW_CHAT: SHOW_CHAT,
     calibrate: calibrate,
     placed: placed,
     edgeColor: edgeColor,

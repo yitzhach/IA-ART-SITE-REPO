@@ -22,7 +22,8 @@ export const CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' blob: data:",
-  "connect-src 'self' https://raw.githubusercontent.com",
+  // Show Chat: a client's room photo for "See it on your wall" (D-183), fetched only by /site/wall.js.
+  "connect-src 'self' https://raw.githubusercontent.com https://art-show-chat.bobdylan2000.workers.dev",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

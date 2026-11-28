@@ -20,6 +20,23 @@
       });
     return loading;
   }
+  // A client's room photo from Show Chat (D-183): /works?room=<photo address> keeps it for this visit, so "See it on
+  // your wall" on any piece opens on that room. wall-core.js checks the address again before it is fetched.
+  try {
+    var q = new URLSearchParams(location.search),
+      room = q.get('room');
+    if (room && /^https:\/\/art-show-chat\.bobdylan2000\.workers\.dev\/api\/show\/[A-Z0-9]{4,10}\/img\/[A-Za-z0-9]{16,40}$/.test(room)) {
+      sessionStorage.setItem('studio.room', room);
+      q.delete('room');
+      history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+      var note = document.createElement('p');
+      note.className = 'room-note';
+      note.setAttribute('role', 'status');
+      note.textContent = 'Your client’s room photo is ready. Open a piece and tap See it on your wall.';
+      var main = document.querySelector('main') || document.body;
+      main.insertBefore(note, main.firstChild);
+    }
+  } catch (e) {}
   // "See it on your wall" (stage 5): its two scripts load on the tap, so a piece page that is only read carries none.
   var wall = null;
   function add(src) {
