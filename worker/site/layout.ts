@@ -6,6 +6,7 @@ import type {Page, PageCtx} from './page';
 import {contactLinks, COVER_SIZES, HERO_SIZES} from './pages/parts';
 import {sizeUrl} from './picture';
 import {CSS, PRELOAD_FONTS} from './plaster';
+import {THEME_BOOT} from './boot';
 import {breadcrumbs, siteGraph} from './schema';
 import {clip} from './format';
 
@@ -33,7 +34,7 @@ export function layout(ctx: PageCtx, page: Page): string {
         html`<a href="${href}" ${page.nav === key ? raw('aria-current="page"') : ''}>${label}</a>`,
     );
   const parts = phoneParts(s);
-  const scripts = [...new Set(['/site/site.js', '/site/inquiry.js', ...(page.scripts ?? [])])];
+  const scripts = [...new Set(['/site/theme.js', '/site/site.js', '/site/inquiry.js', ...(page.scripts ?? [])])];
   const hours = hoursLine(s);
   const pre = page.preload?.sizes.length ? page.preload : null;
   // Home with a hero photo: the header sits on the picture.
@@ -102,7 +103,7 @@ export function layout(ctx: PageCtx, page: Page): string {
               />`
             : ''
         }
-        <script src="/site/theme.js"></script>
+        ${raw(`<script>${THEME_BOOT}</script>`)}
         ${(page.styles ?? []).map(href => html`<link rel="stylesheet" href="${href}" />`)}
         <style>
           ${raw(CSS)}

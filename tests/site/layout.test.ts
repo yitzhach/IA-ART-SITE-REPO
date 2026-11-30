@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {THEME_BOOT, THEME_BOOT_HASH} from '../../worker/site/boot';
 import {beforeEach, describe, expect, it} from 'vitest';
 import {CSS} from '../../worker/site/plaster';
 import {versionLine} from '../../worker/site/format';
@@ -12,7 +14,8 @@ describe('layout', () => {
     expect(text).toContain('<a class="skip" href="#main">');
     expect(text).toMatch(/<a href="\/works"\s+aria-current="page">Works<\/a>/);
     expect(text).toMatch(/<button class="theme-switch" type="button" hidden/);
-    expect(text).toContain('<script src="/site/theme.js"></script>');
+    expect(text).toContain(`<script>${THEME_BOOT}</script>`);
+    expect(text).toContain('<script src="/site/theme.js" defer></script>');
     // Text and Call lead to the contact sheet (a one-question page without scripts); the number is never in the HTML.
     expect(text).toMatch(/<a href="\/contact" data-contact="sms">Text<\/a>/);
     expect(text).toMatch(/<a href="\/contact" data-contact="tel">Call<\/a>/);
@@ -29,10 +32,12 @@ describe('layout', () => {
     expect(text).toContain('data-slug="test-studio-abc123"');
     expect(text).toMatch(/data-pa="[^"]+" data-pb="[^"]+"/);
   });
-  it('has no inline scripts or handlers besides JSON-LD', async () => {
+  it('has no inline scripts or handlers besides JSON-LD and the hashed theme script', async () => {
     for (const p of ['/', '/works', '/works/work-1', '/about']) {
       const {text} = await get(p);
-      const inline = [...text.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>/g)].filter(m => !m[1]!.includes('ld+json'));
+      const inline = [...text.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([^<]*)/g)].filter(
+        m => !m[1]!.includes('ld+json') && m[2] !== THEME_BOOT,
+      );
       expect(inline, p).toEqual([]);
       expect(text, p).not.toMatch(/\son[a-z]+=/);
     }
@@ -74,5 +79,14 @@ describe('layout', () => {
     const r = await get('/');
     expect(r.status).toBe(200);
     expect(r.text).not.toContain('sms:');
+  });
+});
+
+describe('the inline theme script', () => {
+  it('is allowed by the CSP by its exact hash', async () => {
+    const hash = createHash('sha256').update(THEME_BOOT).digest('base64');
+    expect(THEME_BOOT_HASH).toBe(`'sha256-${hash}'`);
+    const {CSP} = await import('../../worker/index');
+    expect(CSP).toContain(THEME_BOOT_HASH);
   });
 });

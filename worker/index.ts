@@ -1,6 +1,7 @@
 // studio-site: serves the studio's public site (/, /works, … — worker/site/), the owner's area (/studio), and
 // forwards /v1/* to studio-api and /assistant/* to studio-assistant through service bindings. It holds no data
 // and no secrets.
+import {THEME_BOOT_HASH} from './site/boot';
 import {countBeacon} from './site/counts';
 import {site} from './site/index';
 import {askSearch} from './site/search';
@@ -19,7 +20,7 @@ export interface Env {
 
 export const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
+  `script-src 'self' 'wasm-unsafe-eval' ${THEME_BOOT_HASH}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' blob: data:",
