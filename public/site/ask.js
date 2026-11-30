@@ -667,7 +667,11 @@
       }).then(function () {
         if (!root || my !== nav) return;
         if (d.hold && chat.piece && chat.pieceStatus === 'available') holdForm();
-        else showChat();
+        else {
+          showChat();
+          // A question chosen on the page ("How was it made?") is asked straight away, about that piece.
+          if (d.q && chat.assistant.available && !chat.limited) ask(d.q.slice(0, 200));
+        }
       });
     });
     focus();

@@ -7,7 +7,7 @@ import {html, type Raw} from '../html';
 import type {Render} from '../page';
 import {picture, sizeUrl} from '../picture';
 import type {PublicArtwork} from '../types';
-import {COVER_SIZES, contactLinks, firstSentence, prose} from './parts';
+import {COVER_SIZES, askLinks, contactLinks, firstSentence, prose} from './parts';
 import {boothLine, onView, showDates, showTitle, today} from './shows';
 import {abs, artistRef, breadcrumbs, UNIT_CODE} from '../schema';
 
@@ -228,6 +228,7 @@ export const render: Render = async (ctx, {slug}) => {
               Add to inquiry
             </button>
           </p>
+          <p class="asks"><span class="eyebrow">Ask the studio assistant</span>${askLinks(w)}</p>
           <p class="spec-link"><a href="/works/${w.slug}/spec">Spec sheet</a> for designers: one page to print</p>
         </div>
       </article>

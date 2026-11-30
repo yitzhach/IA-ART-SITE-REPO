@@ -10,7 +10,7 @@ import type {Render, PageCtx} from '../page';
 import {picture} from '../picture';
 import {qrSvg} from '../qr';
 import type {PublicArtwork, PublicShowDetail, PublicShowSummary} from '../types';
-import {indexNo} from './parts';
+import {askLinks, indexNo} from './parts';
 import {boothLine, onView, showDates, showPlace, showTitle, today} from './shows';
 
 /** How many days ahead /kiosk already picks a show up (setting up the booth the day before). */
@@ -72,6 +72,7 @@ function slide(ctx: PageCtx, w: PublicArtwork, i: number, total: number): Raw {
           Ask about this piece
         </button>
       </p>
+      <p class="k-asks">${askLinks(w, 'button')}</p>
     </div>
   </li>`;
 }

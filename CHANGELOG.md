@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Questions for the assistant on every piece: under the buttons, "Ask the studio assistant" with four questions
+  ("How was it made?", "Could you make one in another size?" or "…one like it?" when sold, "What wall or room suits
+  it?", "How do I care for it?"). A tap opens the chat about that piece and asks the question at once (`data-q`,
+  `ask.js`); without scripts each links to `/ask`. The booth display shows them as buttons under **Ask about this
+  piece**, so a visitor at the iPad taps instead of typing; on a phone-sized screen the display leaves them and the QR
+  code out so the picture keeps its room. The stylesheet is 16,123 bytes of its 16,384.
+- Faster first paint: the saved light / dark choice is applied by a one-line inline script (allowed by its hash in the
+  CSP, `worker/site/boot.ts`) instead of `/site/theme.js` in the head, which blocked the first paint for a round trip
+  (Lighthouse counted 300 ms on a phone; first paint on a piece page is now 0.76 s in the local check). The switch itself (`theme.js`) now
+  loads deferred with the other scripts. The local copy the checks run against (`tests/site/serve.mjs`) now gzips
+  HTML, CSS and JS for a browser that accepts it, as Cloudflare's edge does for visitors: the checks were measuring
+  pages about four times the size visitors download, which put the piece page's LCP right at its 2.0 s limit
+  (1.95 or 2.1 s from run to run; now about 1.65–1.8 s).
 - Search as a visitor talks (`worker/site/search.ts`): "something blue under $5,000", "large sculptural", "small
   available works in gold". By code, no model call: a price ceiling, floor or range ("under 5k", "$2,000 to $4,000",
   "affordable" is the lower third of the prices), size words by the longest side (small ≤ 24 in, large ≥ 48 in, huge

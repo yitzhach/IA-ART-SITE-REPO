@@ -126,3 +126,18 @@ describe('a piece', () => {
     expect((await get('/works/work-5')).text).not.toContain('data-wall');
   });
 });
+
+describe('questions for the assistant', () => {
+  it('offers questions that open the chat about the piece and ask at once, or link to /ask without scripts', async () => {
+    const {text} = await get('/works/work-1');
+    expect(text).toMatch(/<p class="asks"><span class="eyebrow">Ask the studio assistant<\/span>/);
+    expect(text).toMatch(
+      /<a\s+href="\/ask\?piece=work-1"\s+data-ask\s+data-piece="work-1"[^>]*data-q="How was it made\?"/,
+    );
+    expect(text).toContain('data-q="Could you make one in another size?"');
+  });
+  it('a sold piece asks for one like it', async () => {
+    fixture.works[0]!.status = 'sold';
+    expect((await get('/works/work-1')).text).toContain('data-q="Could you make one like it?"');
+  });
+});

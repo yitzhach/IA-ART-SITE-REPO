@@ -63,6 +63,7 @@ describe('/kiosk', () => {
     expect(text).toContain('aria-label="QR code: Upper Limit on your phone"');
     expect(text).toContain('data-ask');
     expect(text).toContain('data-piece="work-2"');
+    expect(text).toMatch(/<p class="k-asks">[\s\S]*data-q="How was it made\?"/);
     expect(text).toContain('href="/site/kiosk.css"');
     expect(text).toContain('src="/site/kiosk.js"');
     expect(text).toContain('apple-mobile-web-app-capable');
