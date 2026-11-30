@@ -76,6 +76,21 @@ function slide(ctx: PageCtx, w: PublicArtwork, i: number, total: number): Raw {
   </li>`;
 }
 
+/** The loop's last card: follow the studio (new work by email before the site), the way to keep in touch after the fair. */
+function followSlide(ctx: PageCtx, total: number): Raw {
+  const url = `${ctx.canonicalOrigin}/follow`;
+  return html`<li class="k-slide k-follow" aria-roledescription="slide" aria-label="${total} of ${total}">
+    <div class="k-pic">${raw(qrSvg(url, 'QR code: follow the studio'))}</div>
+    <div class="k-info">
+      <p class="eyebrow">Keep in touch</p>
+      <h2>Follow ${ctx.studio.name}</h2>
+      <p class="k-facts">New work comes to followers first, by email, before it reaches the site.</p>
+      <p class="k-avail"><b>Scan to follow.</b></p>
+      ${ctx.studio.email ? html`<p class="k-facts">${ctx.studio.email}</p>` : ''}
+    </div>
+  </li>`;
+}
+
 async function kioskPage(ctx: PageCtx, show: PublicShowDetail | null, canonical: string) {
   const works = await piecesFor(ctx, show);
   const where = show
@@ -99,11 +114,11 @@ async function kioskPage(ctx: PageCtx, show: PublicShowDetail | null, canonical:
       ${
         works.length
           ? html`<ol class="k-slides" aria-label="Works" aria-live="off">
-                ${works.map((w, i) => slide(ctx, w, i, works.length))}
+                ${works.map((w, i) => slide(ctx, w, i, works.length + 1))} ${followSlide(ctx, works.length + 1)}
               </ol>
               <nav class="k-ctl" aria-label="Slideshow" hidden data-js>
                 <button type="button" data-k="prev" aria-label="Previous piece">←</button>
-                <span class="k-count" aria-live="polite"><b data-k="n">1</b> / ${works.length}</span>
+                <span class="k-count" aria-live="polite"><b data-k="n">1</b> / ${works.length + 1}</span>
                 <button type="button" data-k="play" aria-pressed="true">Pause</button>
                 <button type="button" data-k="next" aria-label="Next piece">→</button>
               </nav>`

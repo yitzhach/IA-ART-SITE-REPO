@@ -68,6 +68,9 @@ describe('/kiosk', () => {
     expect(text).toContain('apple-mobile-web-app-capable');
     expect(text).not.toContain('<header class="site-hdr');
     expect(text).not.toContain('<footer');
+    // The loop ends on Follow the studio, with its own QR code.
+    expect(text).toContain('aria-label="QR code: follow the studio"');
+    expect(text).toMatch(/<b data-k="n">1<\/b> \/ 2</);
   });
 
   it('without a show on, shows the available works', async () => {

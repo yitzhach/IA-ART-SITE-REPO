@@ -18,7 +18,8 @@
   (or opens within three days), else the available works; `/shows/{slug}/kiosk` names the show. Each piece at its true
   shape with its number, title, size, medium, year, price or a red sold dot, a QR code to its own page ("Scan to take it
   with you": see it on your wall, ask, hold it) and **Ask about this piece**, which opens the assistant about that
-  piece. A new piece every 12 s (a 0.8 s fade; still under reduced motion), swipe, arrows or buttons to move, Pause;
+  piece. The loop ends on a **Follow** card (a QR code to `/follow`: new work by email before the site), so a
+  visitor who isn't buying today still leaves on the list. A new piece every 12 s (a 0.8 s fade; still under reduced motion), swipe, arrows or buttons to move, Pause;
   the screen is kept awake; after two minutes untouched it goes back to playing, and every 20 minutes untouched it
   reloads so a sale shows. On the shared screen each chat starts new and can't be kept, so one visitor never sees
   another's questions. Never cached or indexed; no header or footer; runs from the home screen. Studio → Shows links
