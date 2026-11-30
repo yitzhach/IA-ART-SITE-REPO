@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Pieces like this** under each piece (`worker/site/related.ts`): up to four other works on the same uneven wall as
+  Works, closest first by collection, shared colours (from the stored palettes), shared tags, the same medium and a
+  similar size, available pieces ahead of sold ones; a work that shares nothing is left out. By code, no model call.
 - Questions for the assistant on every piece: under the buttons, "Ask the studio assistant" with four questions
   ("How was it made?", "Could you make one in another size?" or "…one like it?" when sold, "What wall or room suits
   it?", "How do I care for it?"). A tap opens the chat about that piece and asks the question at once (`data-q`,

@@ -7,7 +7,8 @@ import {html, type Raw} from '../html';
 import type {Render} from '../page';
 import {picture, sizeUrl} from '../picture';
 import type {PublicArtwork} from '../types';
-import {COVER_SIZES, askLinks, contactLinks, firstSentence, prose} from './parts';
+import {COVER_SIZES, askLinks, contactLinks, firstSentence, prose, workCard} from './parts';
+import {related} from '../related';
 import {boothLine, onView, showDates, showTitle, today} from './shows';
 import {abs, artistRef, breadcrumbs, UNIT_CODE} from '../schema';
 
@@ -122,6 +123,7 @@ export const render: Render = async (ctx, {slug}) => {
   const cover = w.images[0];
   const more = w.images.slice(1);
   const at = list.items.findIndex(x => x.slug === w.slug);
+  const alike = related(w, list.items);
   const prev = at > 0 ? list.items[at - 1] : undefined;
   const next = at >= 0 ? list.items[at + 1] : undefined;
 
@@ -232,6 +234,16 @@ export const render: Render = async (ctx, {slug}) => {
           <p class="spec-link"><a href="/works/${w.slug}/spec">Spec sheet</a> for designers: one page to print</p>
         </div>
       </article>
+      ${
+        alike.length
+          ? html`<section class="sec rule" aria-labelledby="alike-h">
+              <div class="sec-head"><h2 id="alike-h">Pieces like this</h2></div>
+              <ul class="wall">
+                ${alike.map((x, i) => workCard(x, i + 1))}
+              </ul>
+            </section>`
+          : ''
+      }
     </div>
     ${
       prev || next
