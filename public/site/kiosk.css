@@ -4,6 +4,8 @@ html,body{background:var(--band)}
 .kiosk{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) var(--gur) env(safe-area-inset-bottom) var(--gut)}
 .k-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;padding:16px 0;border-bottom:1px solid var(--line)}
 .k-name{font:700 20px/1.2 var(--head);text-transform:uppercase;letter-spacing:.015em}
+.k-lang{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);color:var(--ink);font:12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+.k-lang:hover{border-color:var(--ink);color:var(--ink)}
 .k-where{font:12px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .k-slides{list-style:none;margin:0;padding:0}
 .k-slide{display:grid;gap:24px;padding:32px 0;border-bottom:1px solid var(--line)}
@@ -50,4 +52,6 @@ html,body{background:var(--band)}
 }
 /* On a phone the picture comes first: the question chips and the QR code (it would point at this phone) step back. */
 @media (max-width:759px){.kiosk.on .k-asks,.kiosk.on .k-slide:not(.k-follow) .k-qr{display:none}}
+/* Offline: no chat to open, so its buttons step back. */
+.kiosk.offline .k-btns,.kiosk.offline .k-asks{display:none}
 @media (prefers-reduced-motion:reduce){.kiosk.ready .k-slide,.kiosk.ready .k-slide.is-on{transition:none}}

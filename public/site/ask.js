@@ -690,5 +690,5 @@
       showContact({works: works, source: d.about === 'list' ? 'inquiry_list' : 'form'}, null);
     });
   }
-  window.StudioSheet = {open: open};
+  window.StudioSheet = {open: open, close: close};
 })();

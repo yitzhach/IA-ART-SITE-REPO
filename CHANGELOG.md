@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Booth display, for fair wifi: every picture is fetched once the first piece is on screen, so no slide waits on the
+  network; the 20-minute reload happens only after the page answered a check (never the browser's offline page on the
+  iPad); an idle Ask sheet is closed instead of reloading (`StudioSheet.close`); while offline the Ask buttons step
+  back, and the QR codes keep working on visitors' own phones.
+- Booth display in Spanish for Miami: `?lang=es` (an **Español / English** switch in its header) says the display's
+  own words in Spanish, sets `<html lang="es">`, and asks the tap-to-ask questions in Spanish, so the assistant
+  answers in Spanish; titles, media and the pieces' own pages stay as the studio wrote them, and the English dates are
+  left out rather than half-translated.
 - **Pieces like this** under each piece (`worker/site/related.ts`): up to four other works on the same uneven wall as
   Works, closest first by collection, shared colours (from the stored palettes), shared tags, the same medium and a
   similar size, available pieces ahead of sold ones; a work that shares nothing is left out. By code, no model call.

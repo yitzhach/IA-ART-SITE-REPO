@@ -1,7 +1,10 @@
 // The booth display: one piece at a time, the next every DWELL seconds; swipe, the arrow keys or the buttons move it,
 // a tap anywhere pauses it for a while. The screen stays awake where the browser allows. After IDLE minutes with no
 // touch it starts again from the first piece, and while nobody touches it, it reloads every RELOAD minutes so a sale
-// or a new piece shows. The Ask sheet (opened by "Ask about this piece") pauses it; an idle reload closes the sheet.
+// or a new piece shows. The Ask sheet (opened by "Ask about this piece") pauses it; when idle the sheet is closed.
+// Fair wifi comes and goes, so the display never depends on it once loaded: every picture is fetched up front, a reload
+// happens only after the page answered a check (so the screen never turns into the browser's offline page), and
+// while the iPad is offline the Ask buttons step back (the QR codes keep working on visitors' own phones).
 (function () {
   var root = document.querySelector('[data-kiosk]');
   if (!root) return;
@@ -37,10 +40,32 @@
   function sheetOpen() {
     return !!document.querySelector('.sheet-back');
   }
+  // Reload only when the page is reachable right now; otherwise try again at the next tick.
+  var checking = false;
+  function reloadIfOnline() {
+    if (checking || navigator.onLine === false) return;
+    checking = true;
+    var ctl = 'AbortController' in window ? new AbortController() : null;
+    var t = setTimeout(function () {
+      if (ctl) ctl.abort();
+    }, 8000);
+    fetch(location.href, {cache: 'no-store', credentials: 'same-origin', signal: ctl ? ctl.signal : undefined}).then(
+      function (r) {
+        clearTimeout(t);
+        checking = false;
+        if (r.ok && Date.now() - lastTouch > IDLE) location.reload();
+      },
+      function () {
+        clearTimeout(t);
+        checking = false;
+      },
+    );
+  }
   function tick() {
     var now = Date.now();
     if (now - lastTouch > IDLE) {
-      if (now - loadedAt > RELOAD || sheetOpen()) return location.reload();
+      if (sheetOpen() && window.StudioSheet && window.StudioSheet.close) window.StudioSheet.close();
+      if (now - loadedAt > RELOAD) reloadIfOnline();
       if (!playing) setPlaying(true);
     }
     if (playing && !sheetOpen() && !document.hidden) show(i + 1);
@@ -52,7 +77,7 @@
   function setPlaying(on) {
     playing = on;
     if (play) {
-      play.textContent = on ? 'Pause' : 'Play';
+      play.textContent = on ? play.getAttribute('data-pause') || 'Pause' : play.getAttribute('data-play') || 'Play';
       play.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     restart();
@@ -122,6 +147,24 @@
   document.addEventListener('visibilitychange', wake);
   document.addEventListener('click', wake);
   wake();
+
+  // Every picture, once the first piece is on screen: then a slide never waits on the network.
+  function warmAll() {
+    slides.forEach(function (s, k) {
+      warm(k);
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(warmAll, 1000);
+  else
+    window.addEventListener('load', function () {
+      setTimeout(warmAll, 1000);
+    });
+  function online() {
+    root.classList.toggle('offline', navigator.onLine === false);
+  }
+  window.addEventListener('online', online);
+  window.addEventListener('offline', online);
+  online();
 
   show(0);
   // The fade only from here on, so the first piece is simply there.

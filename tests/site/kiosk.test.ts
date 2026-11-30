@@ -101,3 +101,18 @@ describe('/shows/{slug}/kiosk', () => {
     expect((await get('/shows/no-such/kiosk')).status).toBe(404);
   });
 });
+
+describe('/kiosk?lang=es', () => {
+  it('says its own words in Spanish, asks the assistant in Spanish, and links back to English', async () => {
+    fixture.showPages = [show('bay-fair', 'Bay Fair', day(-1), day(2))];
+    const {text} = await get('/kiosk?lang=es');
+    expect(text).toContain('<html lang="es">');
+    expect(text).toContain('Escanee para llevársela.');
+    expect(text).toContain('Pregunte por esta obra');
+    expect(text).toContain('data-q="¿Cómo se hizo?"');
+    expect(text).toContain('Siga a Test Studio');
+    expect(text).toMatch(/class="k-where">Bay Fair \d{4} · Pier 9 Hall, Seaport · Stand A14</);
+    expect(text).toMatch(/<a class="k-lang" href="\/kiosk" lang="en"\s*>English<\/a/);
+    expect((await get('/kiosk')).text).toMatch(/<a class="k-lang" href="\/kiosk\?lang=es" lang="es"\s*>Español<\/a/);
+  });
+});

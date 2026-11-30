@@ -147,8 +147,12 @@ export function pieceQuestions(w: Pick<PublicArtwork, 'slug' | 'title' | 'status
   ];
 }
 
-export function askLinks(w: Pick<PublicArtwork, 'slug' | 'title' | 'status'>, tag: 'a' | 'button' = 'a'): Raw {
-  return html`${pieceQuestions(w).map(q =>
+export function askLinks(
+  w: Pick<PublicArtwork, 'slug' | 'title' | 'status'>,
+  tag: 'a' | 'button' = 'a',
+  questions = pieceQuestions(w),
+): Raw {
+  return html`${questions.map(q =>
     tag === 'a'
       ? html`<a
           href="/ask?piece=${w.slug}"

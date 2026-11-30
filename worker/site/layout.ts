@@ -41,7 +41,7 @@ export function layout(ctx: PageCtx, page: Page): string {
   const over = home && !!page.image;
   const preSizes = ctx.url.pathname.startsWith('/works/') ? COVER_SIZES : HERO_SIZES;
   const doc: Raw = html`<!doctype html>
-    <html lang="en">
+    <html lang="${page.lang ?? 'en'}">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
