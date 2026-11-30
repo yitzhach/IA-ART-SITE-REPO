@@ -47,6 +47,10 @@ export interface Page {
    * (the layout already preloads PRELOAD_FONTS). A face found only once the CSS is in arrives late. */
   fonts?: string[];
   noindex?: boolean;
+  /** A screen of its own (the booth display): no header, footer or skip link, and it may run from the home screen. */
+  bare?: boolean;
+  /** The page's language when it isn't English (the booth display in Spanish). */
+  lang?: 'en' | 'es';
   /** Extra stylesheets this page links, paths under /site/ (e.g. '/site/ask.css'). */
   styles?: string[];
 }

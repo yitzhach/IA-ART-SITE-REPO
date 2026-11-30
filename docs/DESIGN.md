@@ -117,6 +117,17 @@ Under `prefers-reduced-motion: reduce` every animation and transition is off.
 The hero cross-fades through its `home.hero` photos (up to five): 7 s each, a 1.5 s fade, linear, looping. With
 scripts off (`@media (scripting: none)`), under reduced motion, or with one photo, the first photo stays.
 
+## Booth display
+
+`/kiosk` and `/shows/{slug}/kiosk` (`public/site/kiosk.css`): a screen of its own for an iPad or a monitor at a fair,
+in the band colours, one piece at a time at its true shape beside its facts and a QR code (black on white, for any booth
+light). Two deliberate exceptions, here only:
+
+- Motion: with scripts, the next piece fades in over 0.8 s (linear) every 12 s. Off under reduced motion; without
+  scripts every piece is listed one under another.
+- The sold dot: a 16 px round red dot (`#c8282d`, the "red" of the named colours) before "Sold" or "Reserved", the
+  way a gallery marks a sold piece on the wall. The only round shape and the only red.
+
 ## Forbidden
 
 - No Inter or Roboto (Roboto is removed from the body font's fallback list too).

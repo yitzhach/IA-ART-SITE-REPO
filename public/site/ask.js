@@ -11,6 +11,7 @@
   var Inq = window.StudioInquiry || {list: function () { return []; }, has: function () { return false; }, add: function () {}, remove: function () {}, onChange: function () {}, note: function () { return ''; }};
   var MAX_FILES = 5;
   var MAX_BYTES = 8 * 1024 * 1024;
+  var shared = !!document.querySelector('[data-kiosk]');
 
   // ---------------------------------------------------------------- small helpers
   function el(tag, o, kids) {
@@ -513,18 +514,31 @@
     var line = chat.limited ? chat.limited.text : 'The chat is resting for now. You can search the works or write to ' + artist() + '.';
     main.appendChild(el('p', {class: 'sheet-note', text: line}));
     var results = el('div', {class: 'sheet-results'});
-    var input = el('input', {type: 'search', id: 'sq', placeholder: 'Search: a colour, a collection, a material', 'aria-label': 'Search the works', autocomplete: 'off'});
+    var searchTimer = null;
+    var input = el('input', {type: 'search', id: 'sq', placeholder: 'Search: blue under $5,000, large, plaster…', 'aria-label': 'Search the works', autocomplete: 'off'});
     input.addEventListener('input', function () {
       var q = input.value.trim();
       results.textContent = '';
       if (!q) return;
-      getDigest().then(function (d) {
-        var hits = search(d.works, q);
-        remember(d.works);
-        if (!hits.length) results.appendChild(el('p', {class: 'sheet-small', text: 'Nothing matches. Try one word, or ask ' + artist() + '.'}));
-        else results.appendChild(cardList(hits.slice(0, 24)));
-        refreshAdds();
-      }, function () { results.appendChild(el('p', {class: 'err', text: 'Search is not available just now.'})); });
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        // The site reads the words (prices, sizes, colours, "available"); the plain word search is the fallback.
+        var asked = q;
+        request('/ask/search?q=' + encodeURIComponent(q)).catch(function () {
+          return getDigest().then(function (d) { return {works: search(d.works, q), understood: [], closest: false}; });
+        }).then(function (r) {
+          if (asked !== input.value.trim()) return;
+          results.textContent = '';
+          remember(r.works);
+          if (r.understood && r.understood.length) results.appendChild(el('p', {class: 'sheet-small', text: 'Looking for: ' + r.understood.join(' · ')}));
+          if (!r.works.length) results.appendChild(el('p', {class: 'sheet-small', text: 'Nothing matches. Try one word, or ask ' + artist() + '.'}));
+          else {
+            if (r.closest) results.appendChild(el('p', {class: 'sheet-small', text: 'Nothing matches every word. The closest:'}));
+            results.appendChild(cardList(r.works.slice(0, 24)));
+          }
+          refreshAdds();
+        }, function () { results.appendChild(el('p', {class: 'err', text: 'Search is not available just now.'})); });
+      }, 250);
     });
     main.appendChild(input);
     main.appendChild(results);
@@ -548,7 +562,7 @@
       bar.appendChild(btn('Ask ' + artist() + ' to hold this for 48 hours', 'btn alt sm', holdForm));
     var verified = chat.state && chat.state.email;
     if (verified) bar.appendChild(el('span', {class: 'kept', text: 'Chat kept for ' + chat.state.email}));
-    else bar.appendChild(btn('Keep this chat', 'btn alt sm', showKeep));
+    else if (!shared) bar.appendChild(btn('Keep this chat', 'btn alt sm', showKeep));
     bar.appendChild(btn('New chat', 'btn alt sm', function () {
       chat.fresh = true;
       chat.state = {email: chat.state && chat.state.email, threadId: null, messages: []};
@@ -633,12 +647,17 @@
     chat.piece = d.piece || null;
     chat.pieceTitle = d.title || '';
     chat.pieceStatus = d.status || '';
+    // On the booth display (a shared screen) every chat starts new: no earlier visitor's questions, no keeping it.
+    if (shared) {
+      chat.state = {email: null, threadId: null, messages: []};
+      chat.fresh = true;
+    }
     var focus = view('Ask');
     main.appendChild(el('p', {class: 'sheet-small', text: 'One moment…'}));
     var my = nav;
     Promise.all([
       getAssistant().catch(function () { return null; }),
-      request(API + '/visitor').catch(function () { return null; }),
+      shared ? null : request(API + '/visitor').catch(function () { return null; }),
     ]).then(function (r) {
       if (!root || my !== nav) return;
       chat.assistant = r[0] || {artistName: ds.name, greeting: 'Hello. Ask about the work, or write to ' + ds.name + '.', suggestions: [], available: false};
@@ -648,7 +667,11 @@
       }).then(function () {
         if (!root || my !== nav) return;
         if (d.hold && chat.piece && chat.pieceStatus === 'available') holdForm();
-        else showChat();
+        else {
+          showChat();
+          // A question chosen on the page ("How was it made?") is asked straight away, about that piece.
+          if (d.q && chat.assistant.available && !chat.limited) ask(d.q.slice(0, 200));
+        }
       });
     });
     focus();
@@ -667,5 +690,5 @@
       showContact({works: works, source: d.about === 'list' ? 'inquiry_list' : 'form'}, null);
     });
   }
-  window.StudioSheet = {open: open};
+  window.StudioSheet = {open: open, close: close};
 })();

@@ -34,7 +34,8 @@ describe('worker', () => {
     expect((await call('/v1/me')).headers.get('content-security-policy')).toBeNull());
   it('lets the CSP run WebAssembly (the Safari WebP fallback) and load signed pictures', async () => {
     const csp = (await call('/studio')).headers.get('content-security-policy')!;
-    expect(csp).toMatch(/script-src 'self' 'wasm-unsafe-eval'(;|$)/);
+    // Plus one hash: the inline theme script (worker/site/boot.ts), nothing else inline.
+    expect(csp).toMatch(/script-src 'self' 'wasm-unsafe-eval' 'sha256-[A-Za-z0-9+/]{43}='(;|$)/);
     expect(csp).toMatch(/img-src 'self'/);
     expect(csp).toContain("connect-src 'self' https://raw.githubusercontent.com");
   });

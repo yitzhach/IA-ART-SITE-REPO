@@ -347,6 +347,15 @@ function pageCard(st: State, redo: Redo): HTMLElement {
           ),
         )
       : h('p', {class: 'muted'}, 'Not on your site yet. Nothing here is public until you put it on.'),
+    live
+      ? h(
+          'p',
+          {class: 'hint'},
+          'Booth display, for an iPad or a screen at the booth: ',
+          h('a', {href: `/shows/${page.slug}/kiosk`, target: '_blank', rel: 'noopener'}, `/shows/${page.slug}/kiosk`),
+          '. One piece at a time, each with a QR code to its page. Add it to the home screen to run it full screen.',
+        )
+      : null,
     slug.el,
     h(
       'div',

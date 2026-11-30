@@ -2,6 +2,52 @@
 
 ## Unreleased
 
+- Booth display, for fair wifi: every picture is fetched once the first piece is on screen, so no slide waits on the
+  network; the 20-minute reload happens only after the page answered a check (never the browser's offline page on the
+  iPad); an idle Ask sheet is closed instead of reloading (`StudioSheet.close`); while offline the Ask buttons step
+  back, and the QR codes keep working on visitors' own phones.
+- Booth display in Spanish for Miami: `?lang=es` (an **Español / English** switch in its header) says the display's
+  own words in Spanish, sets `<html lang="es">`, and asks the tap-to-ask questions in Spanish, so the assistant
+  answers in Spanish; titles, media and the pieces' own pages stay as the studio wrote them, and the English dates are
+  left out rather than half-translated.
+- **Pieces like this** under each piece (`worker/site/related.ts`): up to four other works on the same uneven wall as
+  Works, closest first by collection, shared colours (from the stored palettes), shared tags, the same medium and a
+  similar size, available pieces ahead of sold ones; a work that shares nothing is left out. By code, no model call.
+- Questions for the assistant on every piece: under the buttons, "Ask the studio assistant" with four questions
+  ("How was it made?", "Could you make one in another size?" or "…one like it?" when sold, "What wall or room suits
+  it?", "How do I care for it?"). A tap opens the chat about that piece and asks the question at once (`data-q`,
+  `ask.js`); without scripts each links to `/ask`. The booth display shows them as buttons under **Ask about this
+  piece**, so a visitor at the iPad taps instead of typing; on a phone-sized screen the display leaves them and the QR
+  code out so the picture keeps its room. The stylesheet is 16,123 bytes of its 16,384.
+- Faster first paint: the saved light / dark choice is applied by a one-line inline script (allowed by its hash in the
+  CSP, `worker/site/boot.ts`) instead of `/site/theme.js` in the head, which blocked the first paint for a round trip
+  (Lighthouse counted 300 ms on a phone; first paint on a piece page is now 0.76 s in the local check). The switch itself (`theme.js`) now
+  loads deferred with the other scripts. The local copy the checks run against (`tests/site/serve.mjs`) now gzips
+  HTML, CSS and JS for a browser that accepts it, as Cloudflare's edge does for visitors: the checks were measuring
+  pages about four times the size visitors download, which put the piece page's LCP right at its 2.0 s limit
+  (1.95 or 2.1 s from run to run; now about 1.65–1.8 s).
+- Search as a visitor talks (`worker/site/search.ts`): "something blue under $5,000", "large sculptural", "small
+  available works in gold". By code, no model call: a price ceiling, floor or range ("under 5k", "$2,000 to $4,000",
+  "affordable" is the lower third of the prices), size words by the longest side (small ≤ 24 in, large ≥ 48 in, huge
+  ≥ 72 in), available or sold, and colour words by family from each piece's stored palette ("blue" finds navy and
+  teal); the rest are words in the title, collection, medium, tags and blurb, plurals too. When nothing matches every
+  word, the works matching the most come back as "the closest". `/ask?q=` shows what it understood ("Looking for:
+  blue · under $5,000"); the sheet's search (when the chat is resting) asks the new `GET /ask/search?q=` and falls back
+  to the plain word search. `/ask` now links `ask.css`, so its search form is styled instead of a bare browser input.
+- See it in person: while a show is on, or opens within 30 days, home says so right under the name ("See it in
+  person · Red Dot Miami 2026 · dates · venue · booth", linking the show's page), and each piece the show brought adds
+  an **On view** line to its facts with the show, booth and dates. The dates are written out, so a page the edge
+  still keeps for a few hours after the show never reads as wrong. The stylesheet is 15.97 KB of its 16 KB.
+- Booth display for Red Dot Miami: `/kiosk` shows, full screen and one at a time, the works of the show that is on now
+  (or opens within three days), else the available works; `/shows/{slug}/kiosk` names the show. Each piece at its true
+  shape with its number, title, size, medium, year, price or a red sold dot, a QR code to its own page ("Scan to take it
+  with you": see it on your wall, ask, hold it) and **Ask about this piece**, which opens the assistant about that
+  piece. The loop ends on a **Follow** card (a QR code to `/follow`: new work by email before the site), so a
+  visitor who isn't buying today still leaves on the list. A new piece every 12 s (a 0.8 s fade; still under reduced motion), swipe, arrows or buttons to move, Pause;
+  the screen is kept awake; after two minutes untouched it goes back to playing, and every 20 minutes untouched it
+  reloads so a sale shows. On the shared screen each chat starts new and can't be kept, so one visitor never sees
+  another's questions. Never cached or indexed; no header or footer; runs from the home screen. Studio → Shows links
+  each published show's display. Tests: `tests/site/kiosk.test.ts`.
 - Shows (Art-Talk-Back D-182): `/shows` lists every show with a published page, coming up first, and
   `/shows/{slug}` gives each one its own page with the dates, venue, city and booth, the booth photos, the works shown,
   and `ExhibitionEvent` and breadcrumb markup. Titles and descriptions name the show and the city. The menu shows a

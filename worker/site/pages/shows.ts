@@ -51,11 +51,11 @@ export function showPlace(s: Pick<PublicShowSummary, 'name' | 'venue' | 'city'>)
   return [s.venue, city].filter(Boolean).join(', ');
 }
 
-const boothLine = (s: Pick<PublicShowSummary, 'booth'>) =>
+export const boothLine = (s: Pick<PublicShowSummary, 'booth'>) =>
   s.booth ? `Booth ${s.booth.replace(/^booth\s*/i, '')}` : '';
 
 /** Today in the studio's time zone, as YYYY-MM-DD. */
-function today(timeZone: string): string {
+export function today(timeZone: string): string {
   try {
     return new Intl.DateTimeFormat('en-CA', {timeZone, year: 'numeric', month: '2-digit', day: '2-digit'}).format(
       new Date(),
@@ -64,6 +64,34 @@ function today(timeZone: string): string {
     return new Date().toISOString().slice(0, 10);
   }
 }
+
+const addDays = (day: string, n: number) => {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
+/** How far ahead the home page and the pieces already say where the work will be on view. */
+export const ON_VIEW_AHEAD = 30;
+
+/** The show on now, else the soonest that opens within `ahead` days of `now` (YYYY-MM-DD); null when none. */
+export function onView<T extends Pick<PublicShowSummary, 'startsOn' | 'endsOn'>>(
+  items: T[],
+  now: string,
+  ahead = ON_VIEW_AHEAD,
+): T | null {
+  const soon = addDays(now, ahead);
+  const live = items.filter(s => {
+    const start = s.startsOn ?? s.endsOn;
+    const end = s.endsOn ?? s.startsOn;
+    return !!start && !!end && start <= soon && end >= now;
+  });
+  return live.sort((a, b) => (a.startsOn ?? '').localeCompare(b.startsOn ?? ''))[0] ?? null;
+}
+
+/** "Red Dot Miami 2026 · December 2–6, 2026 · Mana Wynwood, Miami · Booth B21", the parts that are known. */
+export const showLine = (s: Pick<PublicShowSummary, 'name' | 'startsOn' | 'endsOn' | 'venue' | 'city' | 'booth'>) =>
+  [showDates(s.startsOn, s.endsOn), showPlace(s), boothLine(s)].filter(Boolean).join(' · ');
 
 function showCard(s: PublicShowSummary): Raw {
   const bits = [showDates(s.startsOn, s.endsOn), showPlace(s), boothLine(s)].filter(Boolean);

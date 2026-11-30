@@ -7,6 +7,7 @@ import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {extname, join, normalize} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import sharp from 'sharp';
+import {gzipSync} from 'node:zlib';
 
 const root = new URL('../..', import.meta.url).pathname;
 const TYPES = {
@@ -24,7 +25,11 @@ async function load() {
   mkdirSync(outDir, {recursive: true});
   const outfile = join(outDir, 'site.mjs');
   await build({
-    stdin: {contents: "export * from './tests/site/fake-api.ts';", resolveDir: root, loader: 'ts'},
+    stdin: {
+      contents: "export * from './tests/site/fake-api.ts'; export {askSearch} from './worker/site/search.ts';",
+      resolveDir: root,
+      loader: 'ts',
+    },
     bundle: true,
     format: 'esm',
     platform: 'neutral',
@@ -49,6 +54,24 @@ async function picture(id, width) {
   return pictures.get(key);
 }
 
+/** Text sent the way Cloudflare's edge sends it to a browser that accepts it: compressed (it uses gzip or brotli for
+ * HTML, CSS and JS). Without this the checks measured pages about four times the size visitors download. */
+function send(req, res, status, headers, body) {
+  const type = String(headers['content-type'] ?? '');
+  if (/gzip/.test(req.headers['accept-encoding'] ?? '') && /^(text\/|application\/json)/.test(type)) {
+    const z = gzipSync(typeof body === 'string' ? Buffer.from(body) : body);
+    res.writeHead(status, {
+      ...headers,
+      'content-encoding': 'gzip',
+      vary: 'accept-encoding',
+      'content-length': z.length,
+    });
+    return res.end(z);
+  }
+  res.writeHead(status, headers);
+  return res.end(body);
+}
+
 export async function start(port = 8790) {
   const mod = await load();
   const server = createServer(async (req, res) => {
@@ -61,14 +84,24 @@ export async function start(port = 8790) {
       }
       const file = normalize(join(root, 'public', url.pathname));
       if (file.startsWith(join(root, 'public')) && extname(file) && existsSync(file)) {
-        res.writeHead(200, {
-          'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
-          'cache-control': 'public, max-age=86400',
-        });
-        return res.end(readFileSync(file));
+        return send(
+          req,
+          res,
+          200,
+          {
+            'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+            'cache-control': 'public, max-age=86400',
+          },
+          readFileSync(file),
+        );
       }
       if (url.pathname.startsWith('/v1/') && req.method === 'GET') {
         const a = await mod.api.fetch(`https://studio-api${url.pathname}${url.search}`);
+        res.writeHead(a.status, {'content-type': 'application/json'});
+        return res.end(await a.text());
+      }
+      if (url.pathname === '/ask/search') {
+        const a = await mod.askSearch(new Request(`https://site.test${url.pathname}${url.search}`), mod.env);
         res.writeHead(a.status, {'content-type': 'application/json'});
         return res.end(await a.text());
       }
@@ -107,8 +140,8 @@ export async function start(port = 8790) {
       }
       const r = await mod.get(url.pathname + url.search, {method: req.method});
       const headers = Object.fromEntries(r.res.headers);
-      res.writeHead(r.status, headers);
-      res.end(r.text);
+      delete headers['content-length'];
+      send(req, res, r.status, headers, r.text);
     } catch (e) {
       res.writeHead(500);
       res.end(String(e?.stack ?? e));

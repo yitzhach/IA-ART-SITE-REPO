@@ -73,14 +73,15 @@ describe('a piece', () => {
   });
   it('sold work: no price, "commission one like this", SoldOut', async () => {
     const {text} = await get('/works/work-2');
-    expect(text).not.toMatch(/\$\d/);
+    // Its own page says no price (other pieces' cards under "Pieces like this" may).
+    expect(text.split('Pieces like this')[0]).not.toMatch(/\$\d/);
     expect(text).toContain('<a href="/commissions">Sold — commission one like this</a>');
     expect(ld(text)[0].offers).toEqual({'@type': 'Offer', availability: 'https://schema.org/SoldOut'});
   });
   it('unpriced available: Price on request, no offer', async () => {
     const {text} = await get('/works/work-3');
     expect(text).toContain('Price on request');
-    expect(text).not.toMatch(/\$\d/);
+    expect(text.split('Pieces like this')[0]).not.toMatch(/\$\d/);
     expect(ld(text)[0].offers).toBeUndefined();
   });
   it('escapes the title everywhere, JSON-LD included; no pictures is fine', async () => {
@@ -124,5 +125,31 @@ describe('a piece', () => {
     fixture.works[0]!.width = null;
     expect((await get('/works/work-1')).text).not.toContain('data-wall');
     expect((await get('/works/work-5')).text).not.toContain('data-wall');
+  });
+});
+
+describe('questions for the assistant', () => {
+  it('offers questions that open the chat about the piece and ask at once, or link to /ask without scripts', async () => {
+    const {text} = await get('/works/work-1');
+    expect(text).toMatch(/<p class="asks"><span class="eyebrow">Ask the studio assistant<\/span>/);
+    expect(text).toMatch(
+      /<a\s+href="\/ask\?piece=work-1"\s+data-ask\s+data-piece="work-1"[^>]*data-q="How was it made\?"/,
+    );
+    expect(text).toContain('data-q="Could you make one in another size?"');
+  });
+  it('a sold piece asks for one like it', async () => {
+    fixture.works[0]!.status = 'sold';
+    expect((await get('/works/work-1')).text).toContain('data-q="Could you make one like it?"');
+  });
+});
+
+describe('pieces like this', () => {
+  it('lists the closest other works: same collection and colours first, never the piece itself', async () => {
+    fixture.works.forEach(w => (w.palette = [{hex: '#3b6fc2', share: 9000}]));
+    fixture.works[0]!.palette = [{hex: '#a3471f', share: 9000}];
+    const {text} = await get('/works/work-2');
+    const alike = text.split('Pieces like this')[1]!.split('</section>')[0]!;
+    expect(alike).not.toContain('href="/works/work-2"');
+    expect(alike).toContain('href="/works/');
   });
 });

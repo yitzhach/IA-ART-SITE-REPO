@@ -135,3 +135,45 @@ export const titleBlock = (title: string, lede?: string): Raw =>
 
 export const pageDescription = (p: SitePage | undefined): string =>
   firstSentence(p?.lede ?? p?.sections?.find(s => s.body)?.body);
+
+/** Questions a visitor can tap to ask the assistant about one piece; each opens the chat and asks it at once
+ * (`data-q`, public/site/ask.js). Without scripts each is a link to /ask about the piece. */
+export function pieceQuestions(w: Pick<PublicArtwork, 'slug' | 'title' | 'status'>): string[] {
+  return [
+    'How was it made?',
+    w.status === 'available' ? 'Could you make one in another size?' : 'Could you make one like it?',
+    'What wall or room suits it?',
+    'How do I care for it?',
+  ];
+}
+
+export function askLinks(
+  w: Pick<PublicArtwork, 'slug' | 'title' | 'status'>,
+  tag: 'a' | 'button' = 'a',
+  questions = pieceQuestions(w),
+): Raw {
+  return html`${questions.map(q =>
+    tag === 'a'
+      ? html`<a
+          href="/ask?piece=${w.slug}"
+          data-ask
+          data-piece="${w.slug}"
+          data-title="${w.title}"
+          data-status="${w.status}"
+          data-q="${q}"
+          >${q}</a
+        >`
+      : html`<button
+          type="button"
+          hidden
+          data-js
+          data-ask
+          data-piece="${w.slug}"
+          data-title="${w.title}"
+          data-status="${w.status}"
+          data-q="${q}"
+        >
+          ${q}
+        </button>`,
+  )}`;
+}

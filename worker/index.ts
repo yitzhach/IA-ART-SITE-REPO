@@ -1,8 +1,10 @@
 // studio-site: serves the studio's public site (/, /works, … — worker/site/), the owner's area (/studio), and
 // forwards /v1/* to studio-api and /assistant/* to studio-assistant through service bindings. It holds no data
 // and no secrets.
+import {THEME_BOOT_HASH} from './site/boot';
 import {countBeacon} from './site/counts';
 import {site} from './site/index';
+import {askSearch} from './site/search';
 import {askChat, forwardAssistant, forwardV1} from './site/visitor';
 
 export interface Env {
@@ -18,7 +20,7 @@ export interface Env {
 
 export const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
+  `script-src 'self' 'wasm-unsafe-eval' ${THEME_BOOT_HASH}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' blob: data:",
@@ -68,6 +70,7 @@ export default {
     if (PICTURE.test(p) && request.method === 'GET') return picture(request, env, ctx);
     if (p === '/count') return countBeacon(request, env, ctx);
     if (p === '/ask/chat') return askChat(request, env);
+    if (p === '/ask/search') return askSearch(request, env);
     if (p.startsWith('/ask/')) return Response.json({error: {code: 'not_found', message: 'Not found'}}, {status: 404});
     if (under(p, '/v1')) return forwardV1(request, env);
     if (under(p, '/assistant')) return forwardAssistant(request, env);
