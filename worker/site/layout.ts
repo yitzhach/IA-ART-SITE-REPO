@@ -79,6 +79,13 @@ export function layout(ctx: PageCtx, page: Page): string {
         <link rel="alternate" type="text/plain" href="/llms.txt" title="About this site, for AI assistants" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        ${
+          page.bare
+            ? raw(
+                '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+              )
+            : ''
+        }
         ${[...PRELOAD_FONTS, ...(page.fonts ?? []).filter(f => !PRELOAD_FONTS.includes(f))].map(f => html`<link rel="preload" as="font" type="font/woff2" href="${f}" crossorigin />`)}
         ${
           pre
@@ -110,38 +117,46 @@ export function layout(ctx: PageCtx, page: Page): string {
         data-email="${s.email}"
         ${parts ? html`data-pa="${parts.a}" data-pb="${parts.b}"` : ''}
       >
-        <a class="skip" href="#main">Skip to content</a>
-        <header class="site-hdr${over ? ' over' : ''}">
-          <a class="site-name" href="/">${s.name}</a>
-          <nav aria-label="Main">${nav()}</nav>
-          <div class="hdr-tools">
-            <a class="ask-btn" href="/ask" data-ask>Ask</a>
-            <button class="theme-switch" type="button" hidden aria-label="Switch between light and dark">
-              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-                <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-                <path d="M10 1.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" />
-              </svg>
-            </button>
-          </div>
-        </header>
+        ${page.bare ? '' : html`<a class="skip" href="#main">Skip to content</a>`}
+        ${
+          page.bare
+            ? ''
+            : html`<header class="site-hdr${over ? ' over' : ''}">
+                <a class="site-name" href="/">${s.name}</a>
+                <nav aria-label="Main">${nav()}</nav>
+                <div class="hdr-tools">
+                  <a class="ask-btn" href="/ask" data-ask>Ask</a>
+                  <button class="theme-switch" type="button" hidden aria-label="Switch between light and dark">
+                    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                      <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                      <path d="M10 1.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" />
+                    </svg>
+                  </button>
+                </div>
+              </header>`
+        }
         <main id="main">${page.body}</main>
-        <footer class="site-ftr band">
-          <div class="wrap">
-            <p class="ftr-name">${s.name}</p>
-            <p class="ftr-contact">${contactLinks(s)}</p>
-            ${hours ? html`<p class="hours">${hours}</p>` : ''}
-            <nav aria-label="Footer">
-              ${nav()}${(ctx.more ?? []).map(
-                m =>
-                  html`<a href="${m.href}" ${ctx.url.pathname === m.href ? raw('aria-current="page"') : ''}
-                    >${m.label}</a
-                  >`,
-              )}
-            </nav>
-            <p class="ftr-follow"><a href="/follow">Follow the studio</a>: new work comes to followers first.</p>
-            ${ctx.version ? html`<p class="ftr-ver">Version ${ctx.version}</p>` : ''}
-          </div>
-        </footer>
+        ${
+          page.bare
+            ? ''
+            : html`<footer class="site-ftr band">
+                <div class="wrap">
+                  <p class="ftr-name">${s.name}</p>
+                  <p class="ftr-contact">${contactLinks(s)}</p>
+                  ${hours ? html`<p class="hours">${hours}</p>` : ''}
+                  <nav aria-label="Footer">
+                    ${nav()}${(ctx.more ?? []).map(
+                      m =>
+                        html`<a href="${m.href}" ${ctx.url.pathname === m.href ? raw('aria-current="page"') : ''}
+                          >${m.label}</a
+                        >`,
+                    )}
+                  </nav>
+                  <p class="ftr-follow"><a href="/follow">Follow the studio</a>: new work comes to followers first.</p>
+                  ${ctx.version ? html`<p class="ftr-ver">Version ${ctx.version}</p>` : ''}
+                </div>
+              </footer>`
+        }
         ${scripts.map(src => html`<script src="${src}" defer></script>`)}
       </body>
     </html>`;

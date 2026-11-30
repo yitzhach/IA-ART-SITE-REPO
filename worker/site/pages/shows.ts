@@ -51,11 +51,11 @@ export function showPlace(s: Pick<PublicShowSummary, 'name' | 'venue' | 'city'>)
   return [s.venue, city].filter(Boolean).join(', ');
 }
 
-const boothLine = (s: Pick<PublicShowSummary, 'booth'>) =>
+export const boothLine = (s: Pick<PublicShowSummary, 'booth'>) =>
   s.booth ? `Booth ${s.booth.replace(/^booth\s*/i, '')}` : '';
 
 /** Today in the studio's time zone, as YYYY-MM-DD. */
-function today(timeZone: string): string {
+export function today(timeZone: string): string {
   try {
     return new Intl.DateTimeFormat('en-CA', {timeZone, year: 'numeric', month: '2-digit', day: '2-digit'}).format(
       new Date(),

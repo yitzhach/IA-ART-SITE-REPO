@@ -11,6 +11,7 @@
   var Inq = window.StudioInquiry || {list: function () { return []; }, has: function () { return false; }, add: function () {}, remove: function () {}, onChange: function () {}, note: function () { return ''; }};
   var MAX_FILES = 5;
   var MAX_BYTES = 8 * 1024 * 1024;
+  var shared = !!document.querySelector('[data-kiosk]');
 
   // ---------------------------------------------------------------- small helpers
   function el(tag, o, kids) {
@@ -548,7 +549,7 @@
       bar.appendChild(btn('Ask ' + artist() + ' to hold this for 48 hours', 'btn alt sm', holdForm));
     var verified = chat.state && chat.state.email;
     if (verified) bar.appendChild(el('span', {class: 'kept', text: 'Chat kept for ' + chat.state.email}));
-    else bar.appendChild(btn('Keep this chat', 'btn alt sm', showKeep));
+    else if (!shared) bar.appendChild(btn('Keep this chat', 'btn alt sm', showKeep));
     bar.appendChild(btn('New chat', 'btn alt sm', function () {
       chat.fresh = true;
       chat.state = {email: chat.state && chat.state.email, threadId: null, messages: []};
@@ -633,12 +634,17 @@
     chat.piece = d.piece || null;
     chat.pieceTitle = d.title || '';
     chat.pieceStatus = d.status || '';
+    // On the booth display (a shared screen) every chat starts new: no earlier visitor's questions, no keeping it.
+    if (shared) {
+      chat.state = {email: null, threadId: null, messages: []};
+      chat.fresh = true;
+    }
     var focus = view('Ask');
     main.appendChild(el('p', {class: 'sheet-small', text: 'One moment…'}));
     var my = nav;
     Promise.all([
       getAssistant().catch(function () { return null; }),
-      request(API + '/visitor').catch(function () { return null; }),
+      shared ? null : request(API + '/visitor').catch(function () { return null; }),
     ]).then(function (r) {
       if (!root || my !== nav) return;
       chat.assistant = r[0] || {artistName: ds.name, greeting: 'Hello. Ask about the work, or write to ' + ds.name + '.', suggestions: [], available: false};

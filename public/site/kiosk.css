@@ -1,0 +1,47 @@
+/* The booth display (/kiosk, /shows/{slug}/kiosk). A dark band, one piece at a time, the piece at its true shape.
+   Values from docs/DESIGN.md; the one addition is the sold dot ("Booth display" there). */
+html,body{background:var(--band)}
+.kiosk{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) var(--gur) env(safe-area-inset-bottom) var(--gut)}
+.k-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;padding:16px 0;border-bottom:1px solid var(--line)}
+.k-name{font:700 20px/1.2 var(--head);text-transform:uppercase;letter-spacing:.015em}
+.k-where{font:12px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.k-slides{list-style:none;margin:0;padding:0}
+.k-slide{display:grid;gap:24px;padding:32px 0;border-bottom:1px solid var(--line)}
+.k-pic{margin:0;display:flex;align-items:center;justify-content:center;min-height:0}
+.k-pic img{width:auto;max-width:100%;max-height:70vh;max-height:70dvh;background:none}
+.k-info{max-width:32em}
+.k-info .eyebrow{margin:0 0 8px;font:12px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.k-info .eyebrow b{color:var(--accent);font-weight:400}
+.k-info h2{margin:0 0 12px;font:500 var(--d4)/1.05 var(--head)}
+.k-facts{margin:0 0 12px;font-size:18px;color:var(--muted)}
+.k-avail{margin:0 0 24px;font-size:18px;display:flex;align-items:center;gap:12px}
+.k-avail b{font:500 24px/1.2 var(--head)}
+.k-dot{width:16px;height:16px;border-radius:50%;background:#c8282d;flex:none}
+.k-qr{display:flex;align-items:center;gap:16px;margin:0 0 24px}
+.k-qr svg{width:128px;height:128px;flex:none}
+.k-qr p{margin:0;font-size:16px;line-height:1.4}
+.k-btns{margin:0}
+.k-empty{padding:64px 0;font:italic 400 var(--d1)/1.4 var(--serif)}
+.k-ctl{display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 0 16px;font:12px/1.5 var(--mono);letter-spacing:.08em}
+.k-ctl button{min-width:48px;min-height:48px;padding:0 16px;background:none;color:var(--ink);border:1px solid var(--line);font:inherit;text-transform:uppercase;cursor:pointer}
+.k-ctl button:hover{border-color:var(--ink)}
+.k-count{min-width:96px;text-align:center;color:var(--muted)}
+.k-count b{color:var(--ink);font-weight:400}
+@media (orientation:landscape) and (min-width:760px){
+  .k-slide{grid-template-columns:62fr 38fr;align-items:center;gap:48px}
+  .k-pic img{max-height:calc(100dvh - 192px)}
+}
+@media (min-width:900px){.k-qr svg{width:160px;height:160px}}
+/* With the script: one piece fills the screen; the next fades in over it. */
+.kiosk.on{height:100vh;height:100dvh;overflow:hidden}
+.kiosk.on .k-slides{position:relative;flex:1;min-height:0}
+.kiosk.on .k-slide{position:absolute;inset:0;padding:24px 0;border:0;opacity:0;visibility:hidden;align-content:center;overflow:hidden}
+.kiosk.on .k-slide.is-on{opacity:1;visibility:visible}
+.kiosk.ready .k-slide{transition:opacity .8s linear,visibility 0s linear .8s}
+.kiosk.ready .k-slide.is-on{transition:opacity .8s linear}
+@media (orientation:portrait),(max-width:759px){
+  .kiosk.on .k-slide{grid-template-rows:minmax(0,1fr) auto}
+  .kiosk.on .k-pic{min-height:0;height:100%}
+  .kiosk.on .k-pic img{max-height:100%}
+}
+@media (prefers-reduced-motion:reduce){.kiosk.ready .k-slide,.kiosk.ready .k-slide.is-on{transition:none}}
