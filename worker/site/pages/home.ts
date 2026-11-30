@@ -16,6 +16,7 @@ import {
   sectionOf,
   workCard,
 } from './parts';
+import {onView, showLine, showTitle, today} from './shows';
 
 const ROOM_SIZES = '(min-width: 760px) 40vw, 60vw';
 
@@ -23,7 +24,13 @@ const ROOM_LINKS = ['/works', '/works', '/commissions'];
 
 export const render: Render = async ctx => {
   const p = pageOf(ctx, 'home');
-  const [collections, list] = await Promise.all([ctx.data.collections(), ctx.data.works()]);
+  const [collections, list, shows] = await Promise.all([
+    ctx.data.collections(),
+    ctx.data.works(),
+    ctx.data.showPages(),
+  ]);
+  // A fair on now or within the month: where to see the work in person, right under the name.
+  const show = onView(shows.items, today(ctx.studio.timezone));
   // Up to five hero photos cross-fade; the first is the still one.
   const heroes = place(ctx, 'home.hero').slice(0, 5);
   const hero = heroes[0];
@@ -91,6 +98,17 @@ export const render: Render = async ctx => {
         </div>
       </div>
     </section>
+    ${
+      show
+        ? html`<div class="wrap">
+            <p class="onview">
+              <span class="eyebrow">See it in person</span>
+              <a href="/shows/${show.slug}">${showTitle(show)}</a>
+              <span>${showLine(show)}</span>
+            </p>
+          </div>`
+        : ''
+    }
     ${
       statement || lead?.body
         ? html`<div class="wrap sec">

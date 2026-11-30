@@ -11,31 +11,15 @@ import {picture} from '../picture';
 import {qrSvg} from '../qr';
 import type {PublicArtwork, PublicShowDetail, PublicShowSummary} from '../types';
 import {indexNo} from './parts';
-import {boothLine, showDates, showPlace, showTitle, today} from './shows';
+import {boothLine, onView, showDates, showPlace, showTitle, today} from './shows';
 
 /** How many days ahead /kiosk already picks a show up (setting up the booth the day before). */
 export const KIOSK_AHEAD = 3;
 const MAX = 40;
 
-const addDays = (day: string, n: number) => {
-  const d = new Date(`${day}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
-
-/** The show on now, else the soonest that starts within KIOSK_AHEAD days; null when none. */
-export function currentShow<T extends Pick<PublicShowSummary, 'startsOn' | 'endsOn'>>(
-  items: T[],
-  now: string,
-): T | null {
-  const soon = addDays(now, KIOSK_AHEAD);
-  const live = items.filter(s => {
-    const start = s.startsOn ?? s.endsOn;
-    const end = s.endsOn ?? s.startsOn;
-    return !!start && !!end && start <= soon && end >= now;
-  });
-  return live.sort((a, b) => (a.startsOn ?? '').localeCompare(b.startsOn ?? ''))[0] ?? null;
-}
+/** The show on now, else the soonest that opens within KIOSK_AHEAD days; null when none. */
+export const currentShow = <T extends Pick<PublicShowSummary, 'startsOn' | 'endsOn'>>(items: T[], now: string) =>
+  onView(items, now, KIOSK_AHEAD);
 
 /** Pieces with a picture, available ones first when the list is the studio's (a show keeps its own order). */
 async function piecesFor(ctx: PageCtx, show: PublicShowDetail | null): Promise<PublicArtwork[]> {

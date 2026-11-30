@@ -105,6 +105,7 @@ section{margin:0 0 var(--sec)}
 .hero h1{font-size:min(calc(123cqw / var(--w,8)),24cqw);line-height:.88;text-transform:uppercase;letter-spacing:-.01em;margin:0;overflow-wrap:normal}
 .big{font:italic 400 var(--d2)/1.25 var(--serif);max-width:24em;margin:0;text-wrap:balance}
 .note{margin:24px 0 0}
+.onview{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0;padding:16px 0;border-bottom:1px solid var(--line);font-size:14px}.onview a{font-weight:600}
 .sec-head{display:grid;gap:12px;margin-bottom:32px}
 .sec-head>*,.sec-head p:last-child,.convo h2,.convo p:last-child,.obj-txt>*,.proof *{margin:0}
 .sec-head .prose{color:var(--muted)}

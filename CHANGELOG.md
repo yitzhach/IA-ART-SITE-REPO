@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- See it in person: while a show is on, or opens within 30 days, home says so right under the name ("See it in
+  person · Red Dot Miami 2026 · dates · venue · booth", linking the show's page), and each piece the show brought adds
+  an **On view** line to its facts with the show, booth and dates. The dates are written out, so a page the edge
+  still keeps for a few hours after the show never reads as wrong. The stylesheet is 15.97 KB of its 16 KB.
 - Booth display for Red Dot Miami: `/kiosk` shows, full screen and one at a time, the works of the show that is on now
   (or opens within three days), else the available works; `/shows/{slug}/kiosk` names the show. Each piece at its true
   shape with its number, title, size, medium, year, price or a red sold dot, a QR code to its own page ("Scan to take it

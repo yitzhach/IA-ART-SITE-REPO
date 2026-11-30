@@ -8,6 +8,7 @@ import type {Render} from '../page';
 import {picture, sizeUrl} from '../picture';
 import type {PublicArtwork} from '../types';
 import {COVER_SIZES, contactLinks, firstSentence, prose} from './parts';
+import {boothLine, onView, showDates, showTitle, today} from './shows';
 import {abs, artistRef, breadcrumbs, UNIT_CODE} from '../schema';
 
 const AVAIL: Record<string, string> = {
@@ -107,8 +108,12 @@ function wallButton(w: PublicArtwork, cover: PublicArtwork['images'][number] | u
 }
 
 export const render: Render = async (ctx, {slug}) => {
-  const [w, list] = await Promise.all([ctx.data.work(slug!), ctx.data.works()]);
+  const [w, list, shows] = await Promise.all([ctx.data.work(slug!), ctx.data.works(), ctx.data.showPages()]);
   if (!w) throw new NotFound(slug);
+  // Going to (or at) a fair now: say where to see it, for someone deciding whether to visit the booth.
+  const near = onView(shows.items, today(ctx.studio.timezone));
+  const fair = near && near.workCount ? await ctx.data.showPage(near.slug).catch(() => null) : null;
+  const atFair = fair?.works.some(x => x.slug === w.slug) ? fair : null;
   const url = `${ctx.canonicalOrigin}/works/${w.slug}`;
   const about = {subject: w.title, lines: [url], slug: w.slug, url};
   const links = contactLinks(ctx.studio, about, ['btn', 'btn alt', 'btn alt']);
@@ -134,6 +139,17 @@ export const render: Render = async (ctx, {slug}) => {
   if (w.year) facts.push(['Year', w.year]);
   const colours = colourPhrase(colourNames(w.palette));
   if (colours) facts.push(['Colors', colours]);
+  if (atFair)
+    facts.push([
+      'On view',
+      html`<a href="/shows/${atFair.slug}">${showTitle(atFair)}</a>${[
+          boothLine(atFair),
+          showDates(atFair.startsOn, atFair.endsOn),
+        ]
+          .filter(Boolean)
+          .map(x => `, ${x}`)
+          .join('')}`,
+    ]);
   const ship = w.status === 'available' && a.price ? shippingLine(w) : null;
   if (ship) facts.push(['Shipping', ship]);
   if (w.collection)
