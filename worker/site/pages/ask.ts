@@ -5,19 +5,7 @@ import {html, raw, type Raw} from '../html';
 import type {Render} from '../page';
 import type {DigestWork} from '../types';
 import {chip, contactLinks, titleBlock} from './parts';
-
-/** Works whose title, collection, tags or medium contain every word of `q` (the sheet's search does the same). */
-export function searchDigest(works: DigestWork[], q: string): DigestWork[] {
-  const words = q
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
-  if (!words.length) return [];
-  return works.filter(w => {
-    const hay = [w.title, w.collection, w.medium, ...w.tags].filter(Boolean).join(' ').toLowerCase();
-    return words.every(x => hay.includes(x));
-  });
-}
+import {smartSearch} from '../search';
 
 /** A work from the digest as a card: picture, title, size, price or "price on request"; links to the piece. */
 export function digestCard(w: DigestWork): Raw {
@@ -39,7 +27,8 @@ export const render: Render = async ctx => {
   const q = (ctx.url.searchParams.get('q') ?? '').slice(0, 100).trim();
   const [assistant, digest] = await Promise.all([ctx.data.assistant(), q ? ctx.data.digest().catch(() => null) : null]);
   const artist = assistant?.artistName ?? ctx.studio.name;
-  const hits = digest ? searchDigest(digest.works, q) : [];
+  const found = digest ? smartSearch(digest.works, q) : null;
+  const hits = found?.works ?? [];
   const links = contactLinks(ctx.studio, {}, ['btn', 'btn alt', 'btn alt']);
   const body = html`<div class="wrap">
     ${titleBlock('Ask', assistant?.greeting ?? `Looking for something? Search the works, or ask ${artist}.`)}
@@ -60,7 +49,7 @@ export const render: Render = async ctx => {
           type="search"
           value="${q}"
           maxlength="100"
-          placeholder="a colour, a collection, a material"
+          placeholder="blue under $5,000, large, plaster…"
           autocomplete="off"
         />
         <button class="btn" type="submit">Search</button>
@@ -72,7 +61,14 @@ export const render: Render = async ctx => {
         : !digest
           ? html`<p class="empty">Search isn't available just now. Try the <a href="/works">works</a>.</p>`
           : hits.length
-            ? html`<p class="count">${hits.length} ${hits.length === 1 ? 'work matches' : 'works match'} "${q}"</p>
+            ? html`<p class="count">
+                  ${
+                    found?.closest
+                      ? `Nothing matches all of "${q}". The closest:`
+                      : `${hits.length} ${hits.length === 1 ? 'work matches' : 'works match'} "${q}"`
+                  }
+                </p>
+                ${found?.understood.length ? html`<p class="note-line">Looking for: ${found.understood.join(' · ')}</p>` : ''}
                 <ul class="grid top">
                   ${hits.slice(0, SHOWN).map(digestCard)}
                 </ul>`
@@ -90,5 +86,7 @@ export const render: Render = async ctx => {
     body,
     canonical: '/ask',
     noindex: !!q,
+    // The search form, results count and cards are styled there (the page used to show a bare browser input).
+    styles: ['/site/ask.css'],
   };
 };

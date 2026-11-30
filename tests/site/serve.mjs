@@ -24,7 +24,11 @@ async function load() {
   mkdirSync(outDir, {recursive: true});
   const outfile = join(outDir, 'site.mjs');
   await build({
-    stdin: {contents: "export * from './tests/site/fake-api.ts';", resolveDir: root, loader: 'ts'},
+    stdin: {
+      contents: "export * from './tests/site/fake-api.ts'; export {askSearch} from './worker/site/search.ts';",
+      resolveDir: root,
+      loader: 'ts',
+    },
     bundle: true,
     format: 'esm',
     platform: 'neutral',
@@ -69,6 +73,11 @@ export async function start(port = 8790) {
       }
       if (url.pathname.startsWith('/v1/') && req.method === 'GET') {
         const a = await mod.api.fetch(`https://studio-api${url.pathname}${url.search}`);
+        res.writeHead(a.status, {'content-type': 'application/json'});
+        return res.end(await a.text());
+      }
+      if (url.pathname === '/ask/search') {
+        const a = await mod.askSearch(new Request(`https://site.test${url.pathname}${url.search}`), mod.env);
         res.writeHead(a.status, {'content-type': 'application/json'});
         return res.end(await a.text());
       }

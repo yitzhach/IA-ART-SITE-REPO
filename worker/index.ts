@@ -3,6 +3,7 @@
 // and no secrets.
 import {countBeacon} from './site/counts';
 import {site} from './site/index';
+import {askSearch} from './site/search';
 import {askChat, forwardAssistant, forwardV1} from './site/visitor';
 
 export interface Env {
@@ -68,6 +69,7 @@ export default {
     if (PICTURE.test(p) && request.method === 'GET') return picture(request, env, ctx);
     if (p === '/count') return countBeacon(request, env, ctx);
     if (p === '/ask/chat') return askChat(request, env);
+    if (p === '/ask/search') return askSearch(request, env);
     if (p.startsWith('/ask/')) return Response.json({error: {code: 'not_found', message: 'Not found'}}, {status: 404});
     if (under(p, '/v1')) return forwardV1(request, env);
     if (under(p, '/assistant')) return forwardAssistant(request, env);

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Search as a visitor talks (`worker/site/search.ts`): "something blue under $5,000", "large sculptural", "small
+  available works in gold". By code, no model call: a price ceiling, floor or range ("under 5k", "$2,000 to $4,000",
+  "affordable" is the lower third of the prices), size words by the longest side (small ≤ 24 in, large ≥ 48 in, huge
+  ≥ 72 in), available or sold, and colour words by family from each piece's stored palette ("blue" finds navy and
+  teal); the rest are words in the title, collection, medium, tags and blurb, plurals too. When nothing matches every
+  word, the works matching the most come back as "the closest". `/ask?q=` shows what it understood ("Looking for:
+  blue · under $5,000"); the sheet's search (when the chat is resting) asks the new `GET /ask/search?q=` and falls back
+  to the plain word search. `/ask` now links `ask.css`, so its search form is styled instead of a bare browser input.
 - See it in person: while a show is on, or opens within 30 days, home says so right under the name ("See it in
   person · Red Dot Miami 2026 · dates · venue · booth", linking the show's page), and each piece the show brought adds
   an **On view** line to its facts with the show, booth and dates. The dates are written out, so a page the edge

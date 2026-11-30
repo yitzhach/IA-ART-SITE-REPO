@@ -514,18 +514,31 @@
     var line = chat.limited ? chat.limited.text : 'The chat is resting for now. You can search the works or write to ' + artist() + '.';
     main.appendChild(el('p', {class: 'sheet-note', text: line}));
     var results = el('div', {class: 'sheet-results'});
-    var input = el('input', {type: 'search', id: 'sq', placeholder: 'Search: a colour, a collection, a material', 'aria-label': 'Search the works', autocomplete: 'off'});
+    var searchTimer = null;
+    var input = el('input', {type: 'search', id: 'sq', placeholder: 'Search: blue under $5,000, large, plaster…', 'aria-label': 'Search the works', autocomplete: 'off'});
     input.addEventListener('input', function () {
       var q = input.value.trim();
       results.textContent = '';
       if (!q) return;
-      getDigest().then(function (d) {
-        var hits = search(d.works, q);
-        remember(d.works);
-        if (!hits.length) results.appendChild(el('p', {class: 'sheet-small', text: 'Nothing matches. Try one word, or ask ' + artist() + '.'}));
-        else results.appendChild(cardList(hits.slice(0, 24)));
-        refreshAdds();
-      }, function () { results.appendChild(el('p', {class: 'err', text: 'Search is not available just now.'})); });
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        // The site reads the words (prices, sizes, colours, "available"); the plain word search is the fallback.
+        var asked = q;
+        request('/ask/search?q=' + encodeURIComponent(q)).catch(function () {
+          return getDigest().then(function (d) { return {works: search(d.works, q), understood: [], closest: false}; });
+        }).then(function (r) {
+          if (asked !== input.value.trim()) return;
+          results.textContent = '';
+          remember(r.works);
+          if (r.understood && r.understood.length) results.appendChild(el('p', {class: 'sheet-small', text: 'Looking for: ' + r.understood.join(' · ')}));
+          if (!r.works.length) results.appendChild(el('p', {class: 'sheet-small', text: 'Nothing matches. Try one word, or ask ' + artist() + '.'}));
+          else {
+            if (r.closest) results.appendChild(el('p', {class: 'sheet-small', text: 'Nothing matches every word. The closest:'}));
+            results.appendChild(cardList(r.works.slice(0, 24)));
+          }
+          refreshAdds();
+        }, function () { results.appendChild(el('p', {class: 'err', text: 'Search is not available just now.'})); });
+      }, 250);
     });
     main.appendChild(input);
     main.appendChild(results);
