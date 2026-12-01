@@ -55,6 +55,14 @@ interface Site {
   checkout?: checkoutForm.Checkout;
   shipping?: shipForm.ShippingSettings;
   links?: {label: string; url: string}[];
+  ping?: Ping;
+}
+interface Ping {
+  enabled?: boolean;
+  showChatUrl?: string;
+  from?: string;
+  to?: string;
+  timezone?: string;
 }
 interface Settings {
   version: number;
@@ -202,6 +210,7 @@ export async function render(el: HTMLElement, _params: Params): Promise<void> {
       visitorsCard(),
       contactCard(st.settings, site, persist, currentSite),
       assistantCard(site.assistant, persist, currentSite),
+      pingCard(site.ping, persist, currentSite),
       checkoutCard(site.checkout, persist, currentSite),
       shippingCard(site.shipping, persist, currentSite),
       tierCard(),
@@ -804,6 +813,81 @@ function checkoutCard(saved: checkoutForm.Checkout | undefined, persist: Persist
     }
     const next = current();
     next.checkout = r.value;
+    button.setAttribute('disabled', '');
+    await persist(form, next);
+    button.removeAttribute('disabled');
+  });
+  return el;
+}
+
+// ---- Ping me now (Art-Talk-Back#71, D-185): a visitor on a piece can send an urgent question to the artist's phone
+// through Art Show Chat. It always goes to email too. Only inside these hours, and a few a day.
+const PING_LINK = /^https:\/\/[^\s/?#]+\.[^\s/?#]+\/api\/show\/[A-Za-z0-9]{4,10}\/ping\?k=[A-Za-z0-9_-]{20,80}$/;
+function pingCard(saved: Ping | undefined, persist: Persist, current: () => Site): HTMLElement {
+  const form = makeForm();
+  const on = h('input', {type: 'checkbox', id: uid('f'), class: 'switch'});
+  on.checked = !!saved?.enabled;
+  const text = (v: string | undefined, o: Record<string, string> = {}) => {
+    const i = h('input', {type: 'text', autocomplete: 'off', ...o});
+    i.value = v ?? '';
+    return i;
+  };
+  const link = text(saved?.showChatUrl, {inputmode: 'url', placeholder: 'https://…/api/show/…/ping?k=…'});
+  const from = text(saved?.from ?? '09:00', {type: 'time'}),
+    to = text(saved?.to ?? '21:00', {type: 'time'});
+  const zone = h(
+    'select',
+    {'aria-label': 'Time zone for ping hours'},
+    zoneOptions(saved?.timezone ?? 'America/New_York').map(z => h('option', {value: z.value}, z.label)),
+  ) as HTMLSelectElement;
+  zone.value = saved?.timezone ?? 'America/New_York';
+  const hoursErr = h('p', {class: 'field-err', hidden: true});
+  form.bind('ping.from', hoursErr, from);
+  form.bind('ping.to', hoursErr, to);
+  const button = h('button', {class: 'primary', type: 'submit'}, 'Save ping');
+  const el = h(
+    'form',
+    {class: 'card site-card', novalidate: true, 'aria-labelledby': 'site-ping'},
+    h('h2', {id: 'site-ping'}, 'Ping me now'),
+    h(
+      'p',
+      {class: 'muted'},
+      'Adds "Ping me now" to Ask about this piece. The question goes to your phone through Art Show Chat and always to your email too. At most 2 a day from one visitor and 20 a day in all. Visitors are told you may not reply right away.',
+    ),
+    h('div', {class: 'switch-row'}, on, h('label', {for: on.id}, 'Ping is on')),
+    form.field('Site ping link (Art Show Chat → Profile → Site pings)', link, 'ping.showChatUrl'),
+    h('p', {class: 'label-like'}, 'Hours you can be pinged'),
+    h('div', {class: 'row'}, from, h('span', null, 'to'), to, zone),
+    hoursErr,
+    form.general,
+    h('div', {class: 'row'}, button, form.status),
+  );
+  el.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    form.clear();
+    const url = link.value.trim();
+    if (on.checked && !url) {
+      form.show(
+        {'ping.showChatUrl': 'Paste the link from Art Show Chat first.'},
+        'Paste the link from Art Show Chat first.',
+      );
+      return;
+    }
+    if (url && !PING_LINK.test(url)) {
+      form.show(
+        {'ping.showChatUrl': 'That is not a site ping link from Art Show Chat.'},
+        'That is not a site ping link from Art Show Chat.',
+      );
+      return;
+    }
+    const next = current();
+    next.ping = {
+      enabled: on.checked,
+      ...(url ? {showChatUrl: url} : {}),
+      from: from.value || '09:00',
+      to: to.value || '21:00',
+      timezone: zone.value || 'America/New_York',
+    };
     button.setAttribute('disabled', '');
     await persist(form, next);
     button.removeAttribute('disabled');

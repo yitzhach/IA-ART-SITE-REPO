@@ -239,14 +239,17 @@
     });
   }
 
-  /** The form that sends a lead. opts: {kind, source, works, threadId, artist, back, hold} */
+  /** The form that sends a lead. opts: {kind, source, works, threadId, artist, back, hold, urgent} */
   function showLeadForm(o) {
     var hold = o.kind === 'hold';
-    var focus = view(hold ? 'Hold request' : 'Send to ' + o.artist, '[name=name]');
+    var urgent = !!o.urgent;
+    var focus = view(hold ? 'Hold request' : urgent ? 'Ping ' + o.artist + ' now' : 'Send to ' + o.artist, urgent ? '[name=note]' : '[name=name]');
     var err = el('p', {class: 'err', role: 'alert', hidden: true});
     main.appendChild(el('p', {class: 'sheet-small', text: hold
       ? 'This is a request: ' + o.artist + ' will confirm. Nothing is held until then.'
-      : 'Leave your name if you like, and an email or a phone number so ' + o.artist + ' can reply.'}));
+      : urgent
+        ? 'This sends your question to ' + o.artist + "'s phone and email right away. " + cap(o.artist) + ' replies as soon as possible, but it may not be right away.'
+        : 'Leave your name if you like, and an email or a phone number so ' + o.artist + ' can reply.'}));
     if (o.works.length) main.appendChild(el('p', {class: 'sheet-about', text: 'About: ' + o.works.map(function (w) { return w.title; }).join(', ')}));
     var f = {};
     function field(label, name, type, attrs) {
@@ -255,14 +258,16 @@
       return el('label', {class: 'field', for: 'f-' + name}, [el('span', {text: label}), input]);
     }
     var form = el('form', {class: 'sheet-form', novalidate: true});
+    if (urgent) form.appendChild(field('Your question', 'note', 'textarea', {rows: '3', maxlength: '1000'}));
     form.appendChild(field('Your name (optional)', 'name', 'text', {autocomplete: 'name', maxlength: '120'}));
     form.appendChild(field('Email', 'email', 'email', {autocomplete: 'email', maxlength: '200'}));
     form.appendChild(field('Phone (optional if you gave an email)', 'phone', 'tel', {autocomplete: 'tel', maxlength: '24'}));
-    form.appendChild(field(hold ? 'Note (optional)' : 'Note', 'note', 'textarea'));
+    if (!urgent) form.appendChild(field(hold ? 'Note (optional)' : 'Note', 'note', 'textarea'));
     if (o.source === 'inquiry_list' && Inq.note()) f.note.value = Inq.note();
+    if (o.fill) Object.keys(o.fill).forEach(function (k) { if (f[k]) f[k].value = o.fill[k]; });
     var files = [];
     var fileList = el('ul', {class: 'sheet-files'});
-    if (!hold) {
+    if (!hold && !urgent) {
       var pick = el('input', {type: 'file', accept: 'image/*', multiple: true, id: 'f-pic', class: 'sr'});
       var fileErr = el('p', {class: 'err', role: 'alert', hidden: true});
       pick.addEventListener('change', function () {
@@ -297,13 +302,14 @@
       (f.website = el('input', {type: 'text', name: 'website', id: 'f-website', tabindex: '-1', autocomplete: 'off'})),
     ]));
     form.appendChild(err);
-    var send = el('button', {type: 'submit', class: 'btn', text: hold ? 'Send request' : 'Send to ' + o.artist});
+    var send = el('button', {type: 'submit', class: 'btn', text: hold ? 'Send request' : urgent ? 'Ping ' + o.artist : 'Send to ' + o.artist});
     form.appendChild(send);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var email = f.email.value.trim();
       var tel = f.phone.value.trim();
       var fail = function (m) { err.textContent = m; err.hidden = false; };
+      if (urgent && !f.note.value.trim()) return fail('Write your question first.');
       if (!email && !tel) return fail('Add an email or a phone number so ' + o.artist + ' can reply.');
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('That email does not look right.');
       if (tel && !/^\+?[0-9 ().-]{7,24}$/.test(tel)) return fail('That phone number does not look right.');
@@ -313,6 +319,7 @@
       if (tel) lead.phone = tel;
       if (f.note.value.trim()) lead.note = f.note.value.trim();
       if (o.threadId) lead.threadId = o.threadId;
+      if (urgent) lead.urgent = true;
       var init;
       if (files.length) {
         var fd = new FormData();
@@ -328,11 +335,25 @@
           var again = view(hold ? 'Request sent' : 'Sent');
           main.appendChild(el('p', {text: hold
             ? 'Thank you. ' + cap(o.artist) + ' will confirm by ' + (email ? 'email' : 'phone') + '. The piece is not held until then.'
-            : 'Thank you. ' + cap(o.artist) + ' will reply' + (email || tel ? ' to ' + (email || tel) : '') + '.'}));
+            : urgent
+              ? 'Sent. ' + cap(o.artist) + ' has it by phone and email and will reply to ' + (email || tel) + ' as soon as possible. It may not be right away.'
+              : 'Thank you. ' + cap(o.artist) + ' will reply' + (email || tel ? ' to ' + (email || tel) : '') + '.'}));
           main.appendChild(btn('Done', 'btn', close));
           again();
         },
-        function (x) { send.disabled = false; fail(x.message); },
+        function (x) {
+          send.disabled = false;
+          fail(x.message);
+          // Out of hours or past today's limit: offer the normal message with what they wrote.
+          if (urgent && !form.querySelector('[data-plain]')) {
+            var plain = btn('Send it as a message instead', 'btn alt', function () {
+              var keep = {name: f.name.value, email: f.email.value, phone: f.phone.value, note: f.note.value};
+              showLeadForm({kind: o.kind, source: o.source, works: o.works, threadId: o.threadId, artist: o.artist, back: o.back, fill: keep});
+            });
+            plain.setAttribute('data-plain', '');
+            form.appendChild(plain);
+          }
+        },
       );
     });
     main.appendChild(form);
@@ -361,6 +382,10 @@
   function sendToArtist() {
     showLeadForm({kind: 'inquiry', source: 'chat', works: conversationWorks(), threadId: chat.state && chat.state.threadId, artist: artist(), back: showChat});
   }
+  function canPing() { return !!(chat.assistant && chat.assistant.ping); }
+  function pingForm() {
+    showLeadForm({kind: 'inquiry', source: 'chat', works: conversationWorks(), threadId: chat.state && chat.state.threadId, artist: artist(), urgent: true, back: showChat});
+  }
   function holdForm() {
     var w = [{title: chat.pieceTitle, slug: chat.piece, url: location.origin + '/works/' + chat.piece}];
     showLeadForm({kind: 'hold', source: 'chat', works: w, threadId: chat.state && chat.state.threadId, artist: artist(), hold: true, back: showChat});
@@ -375,6 +400,7 @@
       row.appendChild(btn('Email', 'btn', function () { showContact(contactCtx()); }));
       if (phone()) row.appendChild(btn('Call', 'btn', function () { showContact(contactCtx(), 'tel'); }));
       row.appendChild(btn('Send to ' + artist(), 'btn alt', sendToArtist));
+      if (chat.piece && canPing()) row.appendChild(btn('Ping ' + artist() + ' now', 'btn alt', pingForm));
     } else {
       row.appendChild(btn('Ask ' + artist(), 'btn alt sm', function () { showContact(contactCtx()); }));
       row.appendChild(btn('Send to ' + artist(), 'btn alt sm', sendToArtist));
@@ -469,6 +495,8 @@
         : (chat.assistant && chat.assistant.suggestions) || [];
       sugs.slice(0, 3).forEach(function (s) { rep.appendChild(btn(s, 'chip-btn', function () { ask(s); })); });
       log.appendChild(rep);
+      // Ping the artist now (Art-Talk-Back#71): only on a piece, and only while the studio has it on and open.
+      if (onPiece && canPing()) log.appendChild(el('div', {class: 'sheet-btns'}, [btn('Ping ' + artist() + ' now', 'btn alt sm', pingForm)]));
       return;
     }
     var q = '';
