@@ -460,9 +460,14 @@
     log.textContent = '';
     var msgs = chat.state ? chat.state.messages : [];
     if (!msgs.length) {
-      log.appendChild(bubble('assistant', chat.assistant ? chat.assistant.greeting : 'Hello.'));
+      // Opened from a piece (Art-Talk-Back#71): the opener and the suggestions are about that piece.
+      var onPiece = !!chat.piece;
+      log.appendChild(bubble('assistant', onPiece ? 'Do you have a question about this art piece?' : chat.assistant ? chat.assistant.greeting : 'Hello.'));
       var rep = el('div', {class: 'replies'});
-      ((chat.assistant && chat.assistant.suggestions) || []).slice(0, 3).forEach(function (s) { rep.appendChild(btn(s, 'chip-btn', function () { ask(s); })); });
+      var sugs = onPiece
+        ? [chat.pieceStatus === 'available' ? 'Is it still available?' : 'Could I commission something like it?', 'How big is it, and how does it hang?', 'What is it made of?']
+        : (chat.assistant && chat.assistant.suggestions) || [];
+      sugs.slice(0, 3).forEach(function (s) { rep.appendChild(btn(s, 'chip-btn', function () { ask(s); })); });
       log.appendChild(rep);
       return;
     }

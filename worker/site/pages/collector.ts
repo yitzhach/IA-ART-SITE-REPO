@@ -59,6 +59,7 @@ export function firstLookCard(ctx: PageCtx, w: PublicFirstLookWork): Raw {
       ${cover(w)}
       <span class="meta">
         <span class="ttl">${w.title}</span>
+        ${w.inProgress ? html`<span class="sz">In progress</span>` : ''}
         ${size ? html`<span class="sz">${size}</span>` : ''}${chip(w)}
         <span class="sz">On the public site ${dayOf(w.publicFrom, ctx.studio.timezone)}</span>
       </span>

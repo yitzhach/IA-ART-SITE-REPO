@@ -71,6 +71,41 @@ export interface Follower {
   verifiedAt: string | null;
   unsubscribedAt: string | null;
   createdAt: string;
+  /** Collector circle (Art-Talk-Back D-184): what they chose, and the studio's private record. */
+  circle?: Circle | null;
+}
+export type CirclePerk = 'shows' | 'previews' | 'showings';
+export type CircleEventKind = 'commitment' | 'salon' | 'thank_you' | 'note';
+export interface Circle {
+  joinedAt: string;
+  name: string;
+  phone: string | null;
+  city: string | null;
+  perks: CirclePerk[];
+  source: string | null;
+  years: number;
+  record: {
+    termStartsOn: string | null;
+    termEndsOn: string | null;
+    events: {kind: CircleEventKind; on: string; note: string}[];
+  };
+}
+export const PERK_LABELS: Record<CirclePerk, string> = {
+  shows: 'Show schedule',
+  previews: 'Early previews',
+  showings: 'Private showings',
+};
+export const EVENT_LABELS: Record<CircleEventKind, string> = {
+  commitment: 'Commitment (bought or commissioned)',
+  salon: 'Hosted a salon or evening',
+  thank_you: 'Thank-you given',
+  note: 'Note',
+};
+export interface CircleRecordChange {
+  termStartsOn?: string | null;
+  termEndsOn?: string | null;
+  add?: {kind: CircleEventKind; on: string; note: string};
+  remove?: number;
 }
 export interface Show {
   id: string;
@@ -95,15 +130,24 @@ export const setOwner = (artworkId: string, clientId: string | null, version?: n
     {clientId},
     version,
   );
-export const setFirstLook = (artworkId: string, until: string | null | undefined, version?: number) =>
+export const setFirstLook = (
+  artworkId: string,
+  until: string | null | undefined,
+  version?: number,
+  inProgress = false,
+) =>
   post<{id: string; version: number; publicFrom: string | null}>(
     `/artworks/${enc(artworkId)}/first-look`,
-    until === undefined ? {} : {until},
+    {...(until === undefined ? {} : {until}), ...(inProgress && until !== null ? {inProgress: true} : {})},
     version,
   );
 export const announceFirstLook = () =>
   post<{works: number; emailed: number}>('/first-look/announce', {origin: location.origin});
 export const listFollowers = () => get<{items: Follower[]}>('/followers').then(r => r.items);
+export const circleRecord = (id: string, change: CircleRecordChange) =>
+  post<Follower>(`/followers/${enc(id)}/circle-record`, change);
+/** "Show schedule · Early previews", or "No perks ticked". */
+export const perkLine = (perks: CirclePerk[]) => perks.map(p => PERK_LABELS[p]).join(' · ') || 'No perks ticked';
 export const listShows = () => get<{items: Show[]}>('/shows').then(r => r.items);
 export const addCommission = (clientId: string, title: string, size: string | null, priceCents: number | null) =>
   post<Commission>('/commissions', {clientId, title, size, priceCents});

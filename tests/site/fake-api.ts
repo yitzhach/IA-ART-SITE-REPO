@@ -113,6 +113,8 @@ export function freshFixture() {
     showPages: [] as Omit<PublicShowDetail, 'catalogueVersion'>[],
     /** What the site counted (card G): each POST to /counts, with the headers it carried. */
     counts: [] as {body: unknown; headers: Record<string, string>}[],
+    /** The follow calls the circle page made (D-184), with the visitor key they carried. */
+    follows: [] as {path: string; body: any; key: string | null}[],
   };
 }
 
@@ -142,6 +144,13 @@ export const api: Fetcher = {
     }
     // Checkout is off in the fake studio (as on the live site until Square keys): buy.js asks on every piece page.
     if (rest === '/checkout') return json({enabled: false, methods: []});
+    if (rest === '/follow/email-code' || rest === '/follow/verify') {
+      const body = JSON.parse(String(init?.body ?? 'null'));
+      fixture.follows.push({path: rest, body, key: new Headers(init?.headers).get('x-visitor-key')});
+      if (rest === '/follow/verify' && body.code !== '123456')
+        return json({error: {code: 'bad_request', message: 'That code is not right.', details: {}}}, 400);
+      return rest === '/follow/verify' ? json({path: '/f/member-token-0000000001'}) : new Response(null, {status: 204});
+    }
     if (rest === '/site-photos') return json({places: fixture.places, catalogueVersion: v});
     if (rest === '/collections') {
       const counts = new Map<string, number>();

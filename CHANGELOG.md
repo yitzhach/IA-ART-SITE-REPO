@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Collector circle (IA-ART-SITE-REPO#18, Art-Talk-Back#70, D-184): `/circle`, the sign-up page from Isaac's mockup.
+  Dark by default with a Light button (the site's own remembered theme), every colour in `--s-*` variables in one
+  block, his wordmark, a main picture and a close-up (Site photos → "Collector circle", else his newest works). Name,
+  email, optional mobile and city, three perk boxes **all unticked**. Works with no scripts: the form posts to
+  `/circle`, which emails a code and then joins. A member's page (`/f/{token}`) lets them change their choices; first
+  look shows "In progress". Studio → Collectors lists circle members with the private thank-you record (term,
+  commitments, salons, thank-yous, notes); a work's first look can be marked still in progress.
+- Ask about this piece (Art-Talk-Back#71): opened from a piece, the chat starts "Do you have a question about this art
+  piece?" with questions about that piece.
+
 - Assistant FAQ (Art-Talk-Back#69, D-183): Studio → Site → Assistant has four more topics (about the work, private
   showings at home, framing, samples), a **Private notes for the assistant** box (never on the site), and a **Fill in
   from my FAQ draft** button that fills the form from Isaac's Dec 1 FAQ for him to read and save. `/questions` lists

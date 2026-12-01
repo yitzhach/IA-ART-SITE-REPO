@@ -20,6 +20,7 @@ import {render as cart} from './pages/cart';
 import {certificate, render as collector} from './pages/collector';
 import {follower, render as follow, show as followShow} from './pages/follow';
 import {render as shows, show as showPage} from './pages/shows';
+import {render as circle} from './pages/circle';
 
 /** `dynamic` pages answer from the request (a query, a token) and are never kept by the edge cache. */
 const ROUTES: [RegExp, Render, boolean?][] = [
@@ -32,6 +33,7 @@ const ROUTES: [RegExp, Render, boolean?][] = [
   [/^\/about$/, about],
   [/^\/shows$/, shows],
   [/^\/shows\/(?<slug>[a-z0-9]+(?:-[a-z0-9]+)*)$/, showPage],
+  [/^\/circle$/, circle],
   [/^\/questions$/, questions],
   [/^\/trade$/, trade],
   [/^\/privacy$/, privacy],

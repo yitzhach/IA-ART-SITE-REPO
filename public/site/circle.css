@@ -1,0 +1,241 @@
+/* The collector circle page (IA-ART-SITE-REPO#18). Every colour, face and corner comes from these variables, kept in
+   one block so another artist's theme is a swap (Art-Talk-Back#72). Dark ("night") by default; Light ("studio") when
+   the visitor chose it with the page's button or the header's switch. */
+.circle {
+  --s-bg: #141312;
+  --s-ink: #efe9e1;
+  --s-soft: #a39b90;
+  --s-line: #34302c;
+  --s-acc: #c79a5b;
+  --s-acc-ink: #141312;
+  --s-head: 'Bodoni 72', Didot, 'Bodoni MT', Georgia, serif;
+  --s-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --s-r: 0px;
+  background: var(--s-bg);
+  color: var(--s-ink);
+  max-width: 760px;
+  margin: 0 auto;
+}
+[data-theme='light'] .circle {
+  --s-bg: #e6e2dc;
+  --s-ink: #1a1816;
+  --s-soft: #6b655e;
+  --s-line: #c9c3ba;
+  --s-acc: #a24a2a;
+  --s-acc-ink: #fff;
+}
+.circle a {
+  color: var(--s-acc);
+}
+.c-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--s-line);
+}
+.c-wm {
+  margin: 0;
+  font: 700 19px/1 var(--s-head);
+  letter-spacing: 0.04em;
+}
+.c-wm b {
+  font: 600 11px/1 var(--s-mono);
+  letter-spacing: 0.14em;
+  color: var(--s-acc);
+  border: 1.5px solid var(--s-acc);
+  padding: 4px 6px;
+  vertical-align: middle;
+}
+.c-theme {
+  background: none;
+  border: 1px solid var(--s-line);
+  color: var(--s-ink);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font: 12px var(--s-mono);
+  cursor: pointer;
+}
+.c-hero {
+  position: relative;
+  margin: 0;
+  background: #111;
+}
+.c-hero img {
+  display: block;
+  width: 100%;
+  height: min(60vh, 420px);
+  object-fit: cover;
+}
+.c-hero figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 26px 16px 12px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+  color: #fff;
+  font: 11px var(--s-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.c-body,
+.c-chat {
+  padding: 22px 16px 26px;
+}
+.c-eye {
+  font: 11px var(--s-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--s-soft);
+  margin: 0;
+}
+.circle h1,
+.c-done h2 {
+  font: 400 34px/1.05 var(--s-head);
+  margin: 10px 0;
+  color: var(--s-ink);
+}
+.circle h1 em {
+  color: var(--s-acc);
+}
+.c-lede {
+  font: italic 17px/1.45 var(--s-head);
+  color: var(--s-soft);
+  margin: 0 0 20px;
+}
+.c-label {
+  display: block;
+  font: 11px var(--s-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--s-soft);
+  margin: 14px 0 6px;
+}
+.c-in {
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-bottom: 1px solid var(--s-ink);
+  background: transparent;
+  padding: 8px 0;
+  font-size: 16px;
+  color: var(--s-ink);
+  border-radius: 0;
+}
+.c-in::placeholder {
+  color: var(--s-soft);
+}
+.c-perks {
+  margin: 22px 0 4px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--s-line);
+}
+.c-perks legend {
+  padding: 0;
+}
+.c-perks label {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--s-line);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.c-perks input {
+  accent-color: var(--s-acc);
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+}
+.c-perks small {
+  display: block;
+  color: var(--s-soft);
+  font-size: 13px;
+}
+.c-cta {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 20px;
+  background: var(--s-acc);
+  color: var(--s-acc-ink) !important;
+  border: 0;
+  border-radius: var(--s-r);
+  padding: 15px;
+  font: 600 12px var(--s-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.c-fine {
+  font-size: 12px;
+  color: var(--s-soft);
+  margin: 10px 0 0;
+  text-align: center;
+}
+.c-err {
+  color: var(--s-acc);
+  margin: 12px 0 0;
+}
+.c-done {
+  text-align: center;
+  padding: 20px 0;
+}
+.circle .trap {
+  position: absolute;
+  left: -9999px;
+}
+.c-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--s-line);
+}
+.c-detail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 170px;
+  object-fit: cover;
+}
+.c-tx {
+  padding: 18px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--s-soft);
+}
+.c-tx b {
+  display: block;
+  font: 400 20px/1.15 var(--s-head);
+  color: var(--s-ink);
+  margin-bottom: 8px;
+}
+.c-chat {
+  border-top: 1px solid var(--s-line);
+}
+.c-msg {
+  max-width: 85%;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 8px 0;
+  border-radius: calc(var(--s-r) + 4px);
+}
+.c-them {
+  border: 1px solid var(--s-line);
+}
+.c-me {
+  margin-left: auto;
+  background: var(--s-ink);
+  color: var(--s-bg);
+}
+@media (max-width: 420px) {
+  .c-detail {
+    grid-template-columns: 1fr;
+  }
+}

@@ -19,6 +19,8 @@ export const PLACES: PlaceInfo[] = [
   {place: 'process.erosion', label: 'Process — 4 Erosion', multi: false},
   {place: 'process.finished', label: 'Process — 5 Finished', multi: false},
   {place: 'about.studio', label: 'About — studio', multi: false},
+  {place: 'circle.hero', label: 'Collector circle — main picture', multi: false},
+  {place: 'circle.closeup', label: 'Collector circle — close-up', multi: false},
 ];
 
 export const MAX_PHOTOS_PER_PLACE = 12;
