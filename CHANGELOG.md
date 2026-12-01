@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Assistant FAQ (Art-Talk-Back#69, D-183): Studio → Site → Assistant has four more topics (about the work, private
+  showings at home, framing, samples), a **Private notes for the assistant** box (never on the site), and a **Fill in
+  from my FAQ draft** button that fills the form from Isaac's Dec 1 FAQ for him to read and save. `/questions` lists
+  the new topics once saved.
+
 - Shows (Art-Talk-Back D-182): `/shows` lists every show with a published page, coming up first, and
   `/shows/{slug}` gives each one its own page with the dates, venue, city and booth, the booth photos, the works shown,
   and `ExhibitionEvent` and breadcrumb markup. Titles and descriptions name the show and the city. The menu shows a

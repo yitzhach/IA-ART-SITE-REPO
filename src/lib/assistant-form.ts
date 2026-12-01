@@ -2,6 +2,7 @@
 import {centsToDollars, parseDollars} from './work-logic';
 
 export const TOPICS: {key: string; label: string}[] = [
+  {key: 'about', label: 'About the work and you'},
   {key: 'commissionPrice', label: 'Commission prices'},
   {key: 'commissionTimeline', label: 'Commission timeline'},
   {key: 'deposit', label: 'Deposit and payments'},
@@ -9,12 +10,15 @@ export const TOPICS: {key: string; label: string}[] = [
   {key: 'returns', label: 'Returns'},
   {key: 'trade', label: 'Trade / designer pricing'},
   {key: 'visits', label: 'Studio visits'},
+  {key: 'homeShowings', label: 'Private showings at home'},
   {key: 'whereToSee', label: 'Where to see the work'},
   {key: 'materials', label: 'Materials'},
   {key: 'outdoorUse', label: 'Outdoor use'},
   {key: 'weight', label: 'Weight'},
   {key: 'hanging', label: 'Hanging'},
   {key: 'care', label: 'Care and cleaning'},
+  {key: 'framing', label: 'Framing'},
+  {key: 'samples', label: 'Samples and finish options'},
   {key: 'other', label: 'Anything else'},
 ];
 
@@ -26,6 +30,8 @@ export interface Assistant {
   replyTime?: string;
   budgetCents?: number;
   answers?: Record<string, string>;
+  /** Private notes for the assistant (D-183): never shown on the site. */
+  guidance?: string;
 }
 
 export interface AssistantFields {
@@ -36,6 +42,7 @@ export interface AssistantFields {
   replyTime: string;
   budgetDollars: string;
   answers: Record<string, string>;
+  guidance: string;
 }
 
 /** What the form shows; a missing switch means on, a missing budget the default $10. */
@@ -50,6 +57,7 @@ export function toFields(a: Assistant | undefined): AssistantFields {
     replyTime: a?.replyTime ?? '',
     budgetDollars: centsToDollars(a?.budgetCents ?? 1000),
     answers: Object.fromEntries(TOPICS.map(t => [t.key, a?.answers?.[t.key] ?? ''])),
+    guidance: a?.guidance ?? '',
   };
 }
 
@@ -67,6 +75,7 @@ export function fromFields(f: AssistantFields): {value: Assistant} | {error: str
   const answers: Record<string, string> = {};
   for (const t of TOPICS) if (f.answers[t.key]?.trim()) answers[t.key] = f.answers[t.key]!.trim();
   if (Object.keys(answers).length) a.answers = answers;
+  if (f.guidance.trim()) a.guidance = f.guidance.trim();
   return {value: a};
 }
 

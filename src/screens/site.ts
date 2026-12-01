@@ -7,6 +7,7 @@ import {pickPhotos} from '../components/pick-photos';
 import {mount} from '../components/mount';
 import {runSiteImportInto} from '../import/site-ui';
 import {TOPICS, fromFields, toFields, usageLine, type Assistant, type Usage} from '../lib/assistant-form';
+import {FAQ_ANSWERS, FAQ_GUIDANCE} from '../lib/faq-draft';
 import * as checkoutForm from '../lib/checkout-form';
 import * as shipForm from '../lib/shipping-logic';
 import {isConflict, listAll, plainError, publishWork} from '../lib/artworks';
@@ -438,6 +439,16 @@ function assistantCard(saved: Assistant | undefined, persist: Persist, current: 
   const greeting = textarea(f.greeting, 3);
   const sugs = f.suggestions.map(s => text(s));
   const answers = TOPICS.map(t => ({key: t.key, label: t.label, el: textarea(f.answers[t.key] ?? '', 2)}));
+  const guidance = textarea(f.guidance, 8);
+  // Isaac's FAQ draft (D-183): fills the form only; nothing is saved until Save.
+  const fillNote = h('p', {class: 'muted', 'aria-live': 'polite'});
+  const fill = h('button', {type: 'button'}, 'Fill in from my FAQ draft');
+  fill.addEventListener('click', () => {
+    for (const a of answers) if (FAQ_ANSWERS[a.key]) a.el.value = FAQ_ANSWERS[a.key]!;
+    guidance.value = FAQ_GUIDANCE;
+    fillNote.textContent =
+      'Filled in from your FAQ draft. Read each answer and the private notes, change anything, then Save.';
+  });
   const on = h('input', {type: 'checkbox', id: uid('f'), class: 'switch'});
   on.checked = f.enabled;
 
@@ -479,8 +490,17 @@ function assistantCard(saved: Assistant | undefined, persist: Persist, current: 
     form.field('Monthly budget (dollars)', budget, 'assistant.budgetCents'),
     h('h3', null, 'Answers'),
     h('p', {class: 'muted'}, 'Leave a topic empty and the assistant hands that question to you.'),
+    h('div', {class: 'row'}, fill),
+    fillNote,
     ...answers.map(a => form.field(a.label, a.el, `assistant.answers.${a.key}`)),
     answersErr,
+    h('h3', null, 'Private notes for the assistant'),
+    h(
+      'p',
+      {class: 'muted'},
+      'How you want things handled: trade requests, budgets, samples, reply times. The assistant follows these but never quotes them, and they never appear on your site.',
+    ),
+    form.field('Private notes', guidance, 'assistant.guidance'),
     form.general,
     h('div', {class: 'row'}, button, form.status),
   );
@@ -495,6 +515,7 @@ function assistantCard(saved: Assistant | undefined, persist: Persist, current: 
       replyTime: reply.value,
       budgetDollars: budget.value,
       answers: Object.fromEntries(answers.map(a => [a.key, a.el.value])),
+      guidance: guidance.value,
     });
     if ('error' in r) {
       form.show({'assistant.budgetCents': r.error}, r.error);
