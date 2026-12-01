@@ -157,6 +157,8 @@ export interface PublicOwnedWork extends PublicArtwork {
 export interface PublicFirstLookWork extends PublicArtwork {
   /** When it reaches the public site. */
   publicFrom: string;
+  /** Still being made (D-184); older studio-api: absent. */
+  inProgress?: boolean;
 }
 
 export type CommissionStage = 'surface' | 'layering' | 'color' | 'erosion' | 'finished';
@@ -187,6 +189,8 @@ export interface PublicFollowerPage {
   following: boolean;
   studioName: string;
   firstLook: PublicFirstLookWork[];
+  /** Their collector circle choices (D-184), or null when they only follow; older studio-api: absent. */
+  circle?: {name: string; perks: ('shows' | 'previews' | 'showings')[]} | null;
 }
 
 /** A show, for the follow page its QR code opens (studio-api PublicShow). */

@@ -55,6 +55,7 @@ export function collectorCard(a: Artwork, reload: () => Promise<void>): HTMLElem
 
   // ---- First look
   const state = firstLookState(a.publicFrom);
+  const wip = h('input', {type: 'checkbox', id: `wip-${a.id}`});
   const flBtn = h(
     'button',
     {
@@ -64,7 +65,7 @@ export function collectorCard(a: Artwork, reload: () => Promise<void>): HTMLElem
         msg.hidden = true;
         flBtn.setAttribute('disabled', '');
         try {
-          await setFirstLook(a.id, state === 'on' ? null : undefined, a.version);
+          await setFirstLook(a.id, state === 'on' ? null : undefined, a.version, wip.checked);
           toast(state === 'on' ? 'First look ended. It’s on your public site.' : 'First look started.');
           await reload();
         } catch (e) {
@@ -87,7 +88,19 @@ export function collectorCard(a: Artwork, reload: () => Promise<void>): HTMLElem
     h('label', {class: 'field-label'}, 'Sold to'),
     h('div', {class: 'row'}, pick, save),
     a.public && a.status === 'available'
-      ? [h('h3', null, 'First look'), h('p', {class: 'muted'}, flText), h('div', {class: 'row'}, flBtn)]
+      ? [
+          h('h3', null, 'First look'),
+          h('p', {class: 'muted'}, flText),
+          state === 'on'
+            ? null
+            : h(
+                'div',
+                {class: 'switch-row'},
+                wip,
+                h('label', {for: wip.id}, 'Still in progress (shown to them as in progress)'),
+              ),
+          h('div', {class: 'row'}, flBtn),
+        ]
       : null,
     msg,
   );

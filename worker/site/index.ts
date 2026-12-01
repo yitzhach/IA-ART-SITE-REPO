@@ -10,6 +10,8 @@ import type {Page, PageCtx} from './page';
 import {notFound} from './pages/notfound';
 import {morePages} from './optional';
 import {match} from './routes';
+import {circlePost} from './circle-post';
+import {withCookie} from './visitor';
 
 export interface SiteEnv {
   API: Fetcher;
@@ -56,7 +58,9 @@ export async function site(request: Request, env: SiteEnv, ctx?: ExecutionContex
 async function answer(request: Request, env: SiteEnv, ctx?: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   const origin = siteOrigin(env.SITE_ORIGIN) ?? url.origin;
-  if (request.method !== 'GET' && request.method !== 'HEAD')
+  // The collector circle's form posts here (no scripts needed); every other page is read-only.
+  const circleForm = request.method === 'POST' && url.pathname === '/circle';
+  if (request.method !== 'GET' && request.method !== 'HEAD' && !circleForm)
     return new Response('Method not allowed', {status: 405, headers: {allow: 'GET, HEAD'}});
   const moved = oldAddress(url.pathname);
   if (moved) return Response.redirect(new URL(moved, url.origin).toString(), 301);
@@ -79,6 +83,8 @@ async function answer(request: Request, env: SiteEnv, ctx?: ExecutionContext): P
         llmsFullTxt(origin, data),
       );
     const route = match(url.pathname);
+    const posted = circleForm ? await circlePost(request, env.API, env.STUDIO_SLUG) : null;
+    if (posted && route) route.params.state = JSON.stringify(posted.state);
     // A piece page viewed by a person counts once (card G, D-177); the page itself doesn't wait for it.
     const piece = /^\/works\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(url.pathname);
     if (piece && request.method === 'GET' && fromAPerson(request)) {
@@ -107,6 +113,12 @@ async function answer(request: Request, env: SiteEnv, ctx?: ExecutionContext): P
       }
       return new Response(layout(pc, page), {status: page.status ?? 200, headers: HTML});
     };
+    if (posted) {
+      const res = await render();
+      res.headers.set('cache-control', 'no-store');
+      res.headers.set('x-robots-tag', 'noindex');
+      return withCookie(res, posted.key);
+    }
     if (route?.dynamic) {
       // Answered from the request (a search, a token, a contact check): never kept, never indexed.
       const res = await render();

@@ -5,6 +5,7 @@ import {html} from '../html';
 import type {Render} from '../page';
 import {firstLookCard} from './collector';
 import {titleBlock} from './parts';
+import {PERKS} from './circle';
 
 const form = (showId?: string) =>
   html`<form class="follow-form" data-follow data-show="${showId ?? ''}" hidden>
@@ -37,6 +38,7 @@ export const render: Render = async ctx => ({
   scripts: ['/site/collector.js'],
   body: html`<div class="wrap follow">
     ${titleBlock('Follow the studio', 'New work comes to followers first, by email, before the public site.')} ${form()}
+    <p>Want show dates, early previews and private showings too? <a href="/circle">Join the collector circle</a>.</p>
   </div>`,
 });
 
@@ -80,6 +82,28 @@ export const follower: Render = async (ctx, {token}) => {
                       </ul>
                     </section>`
                   : html`<p class="empty">Nothing new right now. You'll get an email when there is.</p>`
+              }
+              ${
+                p.circle
+                  ? html`<form class="follow-form" data-perks>
+                      <h2>Your collector circle</h2>
+                      <p>Tick what you'd like. Nothing is on unless you tick it.</p>
+                      ${PERKS.map(
+                        k =>
+                          html`<label class="perk"
+                            ><input
+                              type="checkbox"
+                              name="perks"
+                              value="${k.key}"
+                              ${p.circle!.perks.includes(k.key) ? html`checked` : ''}
+                            />
+                            ${k.label}</label
+                          >`,
+                      )}
+                      <button class="btn" type="submit" hidden>Save my choices</button>
+                      <p class="perks-msg" role="status" aria-live="polite"></p>
+                    </form>`
+                  : html`<p><a href="/circle">Join the collector circle</a></p>`
               }
               <p><button class="btn alt" type="button" data-stop hidden>Stop following</button></p>
               <p class="follow-msg" role="status" aria-live="polite"></p>`

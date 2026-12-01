@@ -10,6 +10,11 @@ import {
   addCollector,
   addCommission,
   announceFirstLook,
+  circleRecord,
+  EVENT_LABELS,
+  perkLine,
+  type CircleEventKind,
+  type Follower,
   CARE_DRAFT,
   getSettings,
   saveCare,
@@ -101,6 +106,7 @@ async function list(el: HTMLElement): Promise<void> {
           h('h2', null, 'No collectors yet'),
           h('p', {class: 'muted'}, 'People who buy, ask about a piece or follow show up here. Add past buyers above.'),
         ),
+    circleCard(following),
     firstLookCard(),
     careCard(),
     h(
@@ -594,4 +600,120 @@ function commissionRow(m: Commission, redraw: () => Promise<void>): HTMLElement 
     ),
     msg,
   );
+}
+
+// ------------------------------------------------------------------ collector circle (Art-Talk-Back#70, D-184)
+
+/** Members, what they ticked, and the studio's private record for the thank-you. Members never see the record. */
+function circleCard(following: Follower[]): HTMLElement {
+  const members = following.filter(f => f.circle);
+  return h(
+    'section',
+    {class: 'card circle-card'},
+    h('h2', null, `Collector circle (${members.length})`),
+    h(
+      'p',
+      {class: 'muted'},
+      'Private to you: members never see their record. Prices stay the same for everyone; the thank-you is perks and benefits, never money, and nothing here is calculated or promised.',
+    ),
+    members.length
+      ? h(
+          'div',
+          {class: 'lead-list'},
+          members.map(m => memberRow(m)),
+        )
+      : h('p', {class: 'muted'}, 'Nobody has joined yet. People join from the sign-up page on your site (/circle).'),
+  );
+}
+
+function memberRow(m: Follower): HTMLElement {
+  const box = h('details', {class: 'card lead circle-member'});
+  const draw = (f: Follower) => {
+    const c = f.circle!;
+    const r = c.record;
+    const start = h('input', {type: 'date', 'aria-label': 'Term starts'});
+    start.value = r.termStartsOn ?? '';
+    const end = h('input', {type: 'date', 'aria-label': 'Term ends'});
+    end.value = r.termEndsOn ?? '';
+    const kind = h(
+      'select',
+      {'aria-label': 'What happened'},
+      (Object.keys(EVENT_LABELS) as CircleEventKind[]).map(k => h('option', {value: k}, EVENT_LABELS[k])),
+    );
+    const on = h('input', {type: 'date', 'aria-label': 'When'});
+    on.value = new Date().toISOString().slice(0, 10);
+    const note = h('input', {type: 'text', maxlength: '500', placeholder: 'A few words', 'aria-label': 'Note'});
+    const save = async (change: Parameters<typeof circleRecord>[1]) => {
+      try {
+        const next = await circleRecord(f.id, change);
+        box.replaceChildren(...draw(next).filter((n): n is HTMLElement => !!n));
+        box.open = true;
+        toast('Saved');
+      } catch (e) {
+        toast(plainError(e, 'Could not save. Try again.'));
+      }
+    };
+    return [
+      h(
+        'summary',
+        null,
+        h('strong', {class: 'lead-who'}, c.name),
+        ' ',
+        h(
+          'span',
+          {class: 'muted'},
+          [f.email, c.city, perkLine(c.perks), c.years ? `${c.years} year${c.years === 1 ? '' : 's'}` : 'new']
+            .filter(Boolean)
+            .join(' · '),
+        ),
+      ),
+      c.phone ? h('p', {class: 'muted'}, `Mobile: ${c.phone}`) : null,
+      h(
+        'div',
+        {class: 'row'},
+        h('label', null, 'Term ', start),
+        h('label', null, ' to ', end),
+        h(
+          'button',
+          {
+            type: 'button',
+            onclick: () => void save({termStartsOn: start.value || null, termEndsOn: end.value || null}),
+          },
+          'Save term',
+        ),
+      ),
+      r.events.length
+        ? h(
+            'ul',
+            {class: 'plain'},
+            r.events.map((ev, i) =>
+              h(
+                'li',
+                null,
+                `${ev.on} · ${EVENT_LABELS[ev.kind]}${ev.note ? ` · ${ev.note}` : ''} `,
+                h('button', {type: 'button', class: 'link', onclick: () => void save({remove: i})}, 'Remove'),
+              ),
+            ),
+          )
+        : h('p', {class: 'muted'}, 'Nothing recorded yet.'),
+      h(
+        'div',
+        {class: 'row'},
+        kind,
+        on,
+        note,
+        h(
+          'button',
+          {
+            type: 'button',
+            onclick: () =>
+              void save({add: {kind: kind.value as CircleEventKind, on: on.value, note: note.value.trim()}}),
+          },
+          'Add',
+        ),
+      ),
+    ];
+  };
+  box.append(...draw(m).filter((n): n is HTMLElement => !!n));
+  return box;
 }

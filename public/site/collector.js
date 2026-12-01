@@ -119,6 +119,34 @@
     });
   }
 
+  // A circle member changes their own choices (D-184).
+  var perks = q('[data-perks]');
+  var folRoot = q('[data-follower]');
+  if (perks && folRoot) {
+    var save = q('button[type=submit]', perks);
+    save.hidden = false;
+    perks.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var chosen = [].filter
+        .call(perks.querySelectorAll('input[name=perks]'), function (i) {
+          return i.checked;
+        })
+        .map(function (i) {
+          return i.value;
+        });
+      var m = q('.perks-msg', perks);
+      m.textContent = 'Saving…';
+      post('/followers/' + encodeURIComponent(folRoot.getAttribute('data-follower')) + '/perks', {perks: chosen}).then(
+        function () {
+          m.textContent = 'Saved.';
+        },
+        function (e) {
+          m.textContent = e.message;
+        },
+      );
+    });
+  }
+
   var fol = q('[data-follower]');
   var stop = q('[data-stop]');
   if (fol && stop) {
