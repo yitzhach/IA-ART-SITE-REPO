@@ -4,6 +4,7 @@ import type {PublicAssistant, PublicStudio, SitePage, SitePageKey} from './types
 
 /** The assistant's saved answers as a visitor would ask them, in the Site screen's order (src/lib/assistant-form.ts). */
 export const QUESTIONS: {key: string; q: string}[] = [
+  {key: 'about', q: 'What kind of art do you make?'},
   {key: 'commissionPrice', q: 'How much does a commission cost?'},
   {key: 'commissionTimeline', q: 'How long does a commission take?'},
   {key: 'deposit', q: 'Is there a deposit, and how do I pay?'},
@@ -11,12 +12,15 @@ export const QUESTIONS: {key: string; q: string}[] = [
   {key: 'returns', q: 'Can I return a piece?'},
   {key: 'trade', q: 'Do you offer trade pricing for designers?'},
   {key: 'visits', q: 'Can I visit the studio?'},
+  {key: 'homeShowings', q: 'Can I see pieces in my own home?'},
   {key: 'whereToSee', q: 'Where can I see the work in person?'},
   {key: 'materials', q: 'What materials do you use?'},
   {key: 'outdoorUse', q: 'Can a piece go outdoors?'},
   {key: 'weight', q: 'How heavy are the pieces?'},
   {key: 'hanging', q: 'How do I hang a piece?'},
   {key: 'care', q: 'How do I care for a piece?'},
+  {key: 'framing', q: 'Do pieces need a frame?'},
+  {key: 'samples', q: 'Can I see a sample of a finish?'},
   {key: 'other', q: 'Anything else I should know?'},
 ];
 

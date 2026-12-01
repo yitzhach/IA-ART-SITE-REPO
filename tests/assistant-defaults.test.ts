@@ -50,7 +50,7 @@ it('fills once with one PATCH using the version; silent on error', async () => {
 });
 
 it('form: fourteen friendly topics', () => {
-  expect(TOPICS).toHaveLength(14);
+  expect(TOPICS).toHaveLength(18);
   expect(TOPICS.find(t => t.key === 'trade')?.label).toBe('Trade / designer pricing');
 });
 it('form: dollars become cents, blanks are dropped', () => {
@@ -68,4 +68,21 @@ it('usage line', () => {
   expect(usageLine({month: 'm', turns: 312, spentCents: 42, budgetCents: 1000, capped: false})).toBe(
     '$0.42 of $10.00 this month, 312 answers',
   );
+});
+
+it('private notes round-trip; blank notes are dropped (D-183)', () => {
+  const f = toFields({guidance: 'Never confirm a percentage.'});
+  expect(f.guidance).toBe('Never confirm a percentage.');
+  expect((fromFields(f) as {value: any}).value.guidance).toBe('Never confirm a percentage.');
+  expect((fromFields({...f, guidance: '  '}) as {value: any}).value.guidance).toBeUndefined();
+});
+
+it('the FAQ draft fits the platform: known topics, 1,500 characters each, notes under 8,000', async () => {
+  const {FAQ_ANSWERS, FAQ_GUIDANCE} = await import('../src/lib/faq-draft');
+  const keys = TOPICS.map(t => t.key);
+  for (const [k, v] of Object.entries(FAQ_ANSWERS)) {
+    expect(keys).toContain(k);
+    expect(v.length).toBeLessThanOrEqual(1500);
+  }
+  expect(FAQ_GUIDANCE.length).toBeLessThan(8000);
 });
